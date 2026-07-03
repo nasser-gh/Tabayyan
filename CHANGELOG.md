@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **README polish (scannability):** added compact **Typical use cases** and
+  **Examples** nav sections, a **Project layout** tree, and a "▶ Run it locally"
+  Playground CTA; tightened the "Works with" section to a one-liner; surfaced a
+  one-line CLI example in Quick start; trimmed duplicated "offline" phrasing;
+  refreshed the roadmap to v0.8.0; and noted a post-1.0 "Trusted by" section
+  (no placeholder logos). Verified all links/anchors and code snippets.
 - **Official brand identity:** adopted the Tabayyan brand kit (from a Claude
   Design handoff) — glyph (scan dots echoing ت + a redacted-document mark),
   gradient app icon, ink icon, and the horizontal lockup — under

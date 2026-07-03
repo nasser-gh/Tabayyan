@@ -24,8 +24,7 @@
 
 Generic PII libraries target international identifiers and either miss Saudi ones
 or flag them with no validation. **Tabayyan** adds first-class Saudi & Arabic
-identifier support — backed by real checksums — while staying **offline,
-extensible, and production-friendly**.
+identifier support, backed by real checksums — extensible and production-friendly.
 
 ```bash
 pip install tabayyan
@@ -83,12 +82,26 @@ Phone: [SAUDI_MOBILE]
 | LLM guard + PDPL cross-border audit | ✅ | ❌ |
 | Homograph / Arabic+Latin lookalike domains | ✅ (opt-in) | ⚠️ rare |
 
+## Typical use cases
+
+| Sector | Example |
+|---|---|
+| Healthcare | Redact patient identifiers before notes reach an LLM |
+| Government | PDPL-aware document processing |
+| Banking | Detect Saudi financial identifiers (IBAN, VAT) |
+| Insurance | Sanitize claims & customer documents |
+| Enterprise AI | Prompt sanitization for LLM apps |
+
 ## Works with
 
-Built-in, auto-detecting adapters for **OpenAI**, **Azure OpenAI**, and
-**Anthropic**; a validated recognizer pack for **Microsoft Presidio**; and a
-provider-agnostic building block (`Guard.protect_messages` / `Guard.wrap`) that
-drops into any stack — **FastAPI**, **LangChain**, batch jobs, or your own SDK.
+**Built-in adapters:** OpenAI · Azure OpenAI · Anthropic · Microsoft Presidio.
+Any other stack (FastAPI, LangChain, batch jobs, your own SDK) plugs in via the
+provider-agnostic `Guard.protect_messages` / `Guard.wrap` — see
+[middleware](docs/middleware.md).
+
+## Examples
+
+[Python API](#quick-start) · [CLI](#cli) · [Middleware & audit](docs/middleware.md) · [Presidio](docs/presidio.md) · [Plugins](docs/plugins.md) · [Playground](#playground-demo-web-ui)
 
 ## Playground (demo web UI)
 
@@ -96,19 +109,18 @@ drops into any stack — **FastAPI**, **LangChain**, batch jobs, or your own SDK
 <img src="docs/assets/playground.svg" alt="Tabayyan Playground — Saudi PII highlighted, classified, and listed as cards, with redaction preview" width="100%">
 </p>
 
-Try Tabayyan in the browser — paste text, see PII highlighted, classified, and
-redacted — with **zero external calls**. It's a demo that consumes the public
-API only (no core changes):
+Highlight, classify, and redact PII in the browser — public API only, **zero
+external calls**. Editor + per-category highlighting, detection cards, JSON view,
+redaction preview, synthetic Arabic samples, `.txt` upload, light/dark.
+
+**▶ Run it locally:**
 
 ```bash
 pip install -e . && pip install -r playground/requirements.txt
-uvicorn playground.app:app          # http://127.0.0.1:8000
+uvicorn playground.app:app          # → http://127.0.0.1:8000
 ```
 
-Two-column editor, per-category highlighting, detection cards, JSON view,
-redaction preview (mask / remove / partial / hash / tokenize), synthetic Arabic
-samples, `.txt` upload, and light/dark themes. See
-[playground/README.md](playground/README.md).
+Details in [playground/README.md](playground/README.md).
 
 ## Status
 
@@ -142,6 +154,8 @@ print(result.text)  # National ID [SAUDI_NATIONAL_ID]
 Each result is a `Match` with `entity_type`, `category`, `confidence`
 (HIGH / MEDIUM / LOW), character `start`/`end`, the matched `value`, and a
 `.redacted()` placeholder.
+
+Prefer the shell? `echo "National ID 1158813996" | tabayyan scan -` — full [CLI](#cli) below.
 
 > **Windows:** if printing Arabic raises `UnicodeEncodeError`, set
 > `PYTHONIOENCODING=utf-8` (a console limitation, not the library) — see the
@@ -371,6 +385,17 @@ Tabayyan is a **detection aid, not a compliance guarantee**.
 - **False negatives exist.** Do not make this your sole control for personal
   or health data.
 
+## Project layout
+
+```text
+tabayyan/
+├── src/tabayyan/   core library (detectors · engine · redaction · middleware) + the `tabayyan` CLI
+├── playground/     offline demo web UI
+├── docs/           guides, ADRs, threat model, brand
+├── examples/       runnable snippets
+└── benchmarks/     precision/recall + evasion harness
+```
+
 ## Roadmap
 
 - **v0.1** — detection core + Saudi/generic detectors + tests.
@@ -380,7 +405,8 @@ Tabayyan is a **detection aid, not a compliance guarantee**.
 - **v0.5** — middleware + audit (cross-border flagging) and Presidio integration (validated Saudi recognizers).
 - **v0.6** — six new Saudi entities (VAT, landline, passport, border/visa, National Address, unified 700); offset-preserving anti-evasion normalization; provider-agnostic adapter layer (OpenAI + Anthropic); NDMO data classification in the audit; password-encrypted tokenize vault; expanded precision/recall + evasion-robustness benchmarks; and security hardening (HMAC-keyed hash, block-path leak fix, timezone-aware audit timestamps).
 - **v0.7** — detector plugin system (`register_detector` + opt-in `entry_points` discovery); verification & governance: property-based tests, golden corpus + contract tests, frozen public-API + SemVer/deprecation policy; expanded threat model; scheduled fuzzing; and release-engineering docs (RELEASE, compatibility matrix, ADRs, detector guide).
-- **v0.7.1** *(current)* — fixes from a community hands-on review: README quick-start National ID checksum fix (+ regression test), `keep_last` alias for the CLI's `--keep-last`, and docs for Windows console encoding and Arabic-name detection scope.
+- **v0.7.1 – v0.7.2** — community-review fixes (README ID checksum + regression test, `keep_last` alias, Windows/Arabic-name docs); richer PyPI metadata.
+- **v0.8.0** *(current)* — Playground demo web UI, README UX overhaul, and the official brand identity.
 - **Toward 1.0** — the verification, API-stability, and governance foundations are in place; 1.0 is a stabilization milestone rather than a feature one.
 
 ### After 1.0
@@ -392,7 +418,8 @@ A short list of priorities (not a wishlist):
 - enterprise integrations;
 - performance and streaming improvements;
 - optional static typing (mypy) in CI;
-- optional prompt-injection heuristics (isolated module).
+- optional prompt-injection heuristics (isolated module);
+- a "Trusted by" / adopters showcase — once there are public adopters to name (no placeholder logos until then).
 
 ## Contributing
 
