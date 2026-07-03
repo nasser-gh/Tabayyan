@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/brand/tabayyan-lockup.svg" alt="Tabayyan — Saudi-first PII detection &amp; redaction for LLM pipelines" width="460">
+<img src="docs/assets/brand/tabayyan-lockup.svg" alt="Tabayyan — Saudi-first PII detection &amp; redaction for LLM pipelines" width="540">
 
 <p>
 <a href="https://pypi.org/project/tabayyan/"><img src="https://img.shields.io/pypi/v/tabayyan.svg" alt="PyPI"></a>
