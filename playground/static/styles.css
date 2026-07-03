@@ -32,10 +32,7 @@ a:hover { text-decoration: underline; }
   position: sticky; top: 0; z-index: 10;
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-.logo {
-  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px;
-  background: linear-gradient(135deg, var(--teal-2), var(--teal)); color: #fff; font-weight: 800;
-}
+.logo { width: 30px; height: 30px; border-radius: 8px; display: block; }
 .brand .tag { font-weight: 600; color: var(--muted); font-size: 13px; }
 .topnav { display: flex; align-items: center; gap: 14px; font-size: 14px; }
 .icon-btn { background: none; border: 1px solid var(--border); color: var(--text);
