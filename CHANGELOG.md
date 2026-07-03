@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+- **Official brand identity:** adopted the Tabayyan brand kit (from a Claude
+  Design handoff) — glyph (scan dots echoing ت + a redacted-document mark),
+  gradient app icon, ink icon, and the horizontal lockup — under
+  `docs/assets/brand/` with a favicon PNG set. The README header now uses the
+  official **lockup** (replacing the improvised banner); the Playground gains a
+  favicon and the brand icon in its header; the docs site (mkdocs) gets the
+  glyph logo + favicon; and a new `docs/brand.md` documents assets, palette
+  (`#0f766e`→`#0e7490`, ink `#0f172a`), type (Sora / Noto Kufi Arabic), and
+  usage. Committed SVGs use a system-sans fallback so they render without web
+  fonts.
+
 ## 0.8.0
 - **Playground (demo web UI):** a new `playground/` FastAPI app — a lightweight,
   fully-offline demo that lets anyone try Tabayyan in the browser (highlighted

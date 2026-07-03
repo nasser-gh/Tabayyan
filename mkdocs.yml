@@ -2,6 +2,8 @@ site_name: Tabayyan
 site_description: Saudi-aware PII detection & redaction for LLM pipelines
 theme:
   name: material
+  logo: assets/brand/tabayyan-glyph-white.svg
+  favicon: assets/brand/png/tabayyan-icon-32.png
   palette:
     - scheme: default
       primary: teal
@@ -19,6 +21,7 @@ nav:
   - FAQ: faq.md
   - Threat model: threat-model.md
   - API stability: api-stability.md
+  - Brand: brand.md
   - Compatibility: compatibility.md
   - Architecture decisions: adr/README.md
   - References: REFERENCES.md
