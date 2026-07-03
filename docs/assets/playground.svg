@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-label="Tabayyan Playground: two-column web UI showing detected Saudi PII highlighted and listed as cards">
   <defs>
+    <linearGradient id="tb-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
     <style>
       text { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
       .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
@@ -21,8 +22,16 @@
 
   <!-- app header -->
   <g transform="translate(28,66)">
-    <rect width="28" height="28" rx="8" fill="#0e7490"/>
-    <text x="14" y="20" text-anchor="middle" class="ar" font-size="17" fill="#fff" font-weight="800">ت</text>
+    <g transform="scale(0.0546875)">
+      <rect width="512" height="512" rx="116" fill="url(#tb-g)"/>
+      <g fill="#ffffff">
+        <circle cx="236" cy="188" r="15"/>
+        <circle cx="276" cy="188" r="15"/>
+        <rect x="156" y="224" width="200" height="27" rx="13.5" opacity="0.5"/>
+        <rect x="156" y="266" width="200" height="29" rx="14.5"/>
+        <rect x="156" y="310" width="126" height="27" rx="13.5" opacity="0.5"/>
+      </g>
+    </g>
     <text x="40" y="20" font-size="16" font-weight="700" class="txt">Tabayyan <tspan class="ar">تبيّن</tspan> <tspan class="muted" font-weight="600">Playground</tspan></text>
     <g transform="translate(980,2)">
       <rect width="90" height="24" rx="12" fill="#ecfdf5" stroke="#a7f3d0"/>
