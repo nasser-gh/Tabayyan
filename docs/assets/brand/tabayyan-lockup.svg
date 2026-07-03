@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150" role="img" aria-label="Tabayyan — PII detection and redaction">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150" role="img" aria-label="Tabayyan تبيّن — Saudi-aware PII detection and redaction for LLM pipelines">
   <defs>
     <linearGradient id="tb-lg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0f766e"/>
@@ -10,7 +10,7 @@
       .tg { font-family: "Sora", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     </style>
   </defs>
-  <g transform="translate(6,27) scale(0.1875)">
+  <g transform="translate(8,29) scale(0.18)">
     <rect width="512" height="512" rx="116" fill="url(#tb-lg)"/>
     <g fill="#ffffff">
       <circle cx="236" cy="188" r="15"/>
@@ -20,7 +20,7 @@
       <rect x="156" y="310" width="126" height="27" rx="13.5" opacity="0.5"/>
     </g>
   </g>
-  <text class="wm" x="122" y="78" font-size="54" fill="#0f172a">Tabayyan</text>
-  <text class="ar" x="123" y="118" font-size="27" fill="#0f766e">تبيّن</text>
-  <text class="tg" x="205" y="117" font-size="15" fill="#64748b">PII detection &amp; redaction</text>
+  <text class="wm" x="120" y="64" font-size="46" fill="#0f172a">Tabayyan</text>
+  <text class="ar" x="121" y="95" font-size="25" fill="#0f766e">تبيّن</text>
+  <text class="tg" x="121" y="122" font-size="13.5" fill="#64748b">Saudi-aware PII detection &amp; redaction for LLM pipelines.</text>
 </svg>
