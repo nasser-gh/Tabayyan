@@ -9,7 +9,9 @@ description = "Saudi-aware PII detection & redaction for LLM pipelines. Local-fi
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }
-authors = [{ name = "Tabayyan contributors" }]
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Nasser Alghamdi" }]
+maintainers = [{ name = "Nasser Alghamdi" }]
 keywords = ["pii", "saudi", "ksa", "llm", "privacy", "pdpl", "ndmo", "redaction", "security"]
 classifiers = [
     "Development Status :: 4 - Beta",

@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Attribution:** named the copyright holder in `LICENSE`, added a `NOTICE`
+  file (shipped in the wheel and sdist), set `authors` / `maintainers` in the
+  package metadata, and added an "Official distribution" note to both READMEs
+  clarifying that `tabayyan` is the only package published from this
+  repository.
 - **README polish (scannability):** added compact **Typical use cases** and
   **Examples** nav sections, a **Project layout** tree, and a "▶ Run it locally"
   Playground CTA; tightened the "Works with" section to a one-liner; surfaced a
