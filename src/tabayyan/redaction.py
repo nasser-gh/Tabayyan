@@ -66,8 +66,11 @@ def _hash_token(value: str, salt: str, length: int) -> str:
 
 
 def _partial_token(value: str, keep_last: int, fill: str) -> str:
+    # Fail closed. If keep_last would expose the whole value (a 4-character
+    # MRN with the default keep_last=4), mask all of it: handing back the raw
+    # value from a redaction mode is a silent leak.
     if keep_last <= 0 or keep_last >= len(value):
-        return fill * len(value) if keep_last <= 0 else value
+        return fill * len(value)
     return fill * (len(value) - keep_last) + value[-keep_last:]
 
 
@@ -146,6 +149,13 @@ def redact(
         if key not in token_for:
             counters[name] = counters.get(name, 0) + 1
             tok = f"<{name.upper()}_{counters[name]}>"
+            # restore() replaces every occurrence of a vault token. If the
+            # input already contains this literal string, restoring would
+            # inject the detected value where the author wrote plain text,
+            # so move on to the next free number.
+            while tok in text:
+                counters[name] += 1
+                tok = f"<{name.upper()}_{counters[name]}>"
             token_for[key] = tok
             vault[tok] = original                # restore must reproduce the original
         return token_for[key]
