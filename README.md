@@ -440,5 +440,5 @@ and the design rationale lives in the [ADRs](docs/adr/README.md).
 
 ## License
 
-[Apache-2.0](LICENSE). Copyright 2026 Nasser Alghamdi and Tabayyan contributors.
+[Apache-2.0](LICENSE). Copyright 2026 Nasser AlGhamdi and Tabayyan contributors.
 Redistributions and forks must keep the attribution in [NOTICE](NOTICE).
