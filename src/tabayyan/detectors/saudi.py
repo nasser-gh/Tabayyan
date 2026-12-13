@@ -24,9 +24,59 @@ def _near(start: int, end: int, spans: list[tuple[int, int]], window: int = _CON
     return any(abs(start - ke) <= window or abs(ks - end) <= window for ks, ke in spans)
 
 
+_SEPARATORS = re.compile(r"[ \-()]")
+
+
+
+def _digits(text: str) -> str:
+    return _SEPARATORS.sub("", text)
+
+
+def _one_separator_style(text: str) -> bool:
+    """True if a grouped number uses spaces or dashes, never both.
+
+    People write "050 123 4567" or "050-123-4567". A run that mixes the two,
+    such as the timestamp "05-12-2024 12", is several fields that happen to
+    add up to the right digit count, so it is rejected.
+    """
+    return not (" " in text and "-" in text)
+
+
+# Group sizes people use when writing the 9-digit national number (the part
+# after 0 / +966), e.g. "50 123 4567" -> (2, 3, 4), "0501 234 567" -> (3, 3, 3).
+_MOBILE_SHAPES = {(2, 3, 4), (2, 7), (2, 4, 3), (2, 3, 2, 2), (3, 3, 3), (3, 6)}
+_LANDLINE_SHAPES = {(2, 3, 4), (2, 7), (2, 4, 3), (2, 3, 2, 2)}
+
+
+def _phone_grouping_ok(nsn: str, shapes: set) -> bool:
+    """Accept a national number only in a shape people use for phones.
+
+    `nsn` is the number without its prefix. Contiguous digits always pass.
+    A grouped number must use one separator style and one of the known
+    group layouts, which keeps columns of unrelated numbers
+    ("05 12 34 56 78", "0512-3456-78") from reading as a phone.
+    """
+    if nsn.isdigit():
+        return True
+    if not _one_separator_style(nsn):
+        return False
+    return tuple(len(g) for g in re.split(r"[ \-]", nsn)) in shapes
+
+
 class SaudiNationalIdDetector(Detector):
     name = "saudi_national_id"
     _pattern = re.compile(r"(?<!\d)([12]\d{9})(?!\d)")
+    # Grouped form, e.g. "1010 8645 42". An ID has no standard grouping, and
+    # one in ten random 10-digit runs passes the checksum, so grouped digits
+    # are accepted only next to an ID label. Boundaries are also stricter
+    # than the contiguous form: a digit group on either side means this is a
+    # slice of a longer number (a card PAN written in fours).
+    _grouped_context = re.compile(
+        r"(?:national\s*id|\bid\b|identity|iqama|resident\s*permit"
+        r"|هوي[ةه]|[إا]قام[ةه]|السجل\s*المدني|رقم\s*وطني)",
+        re.IGNORECASE,
+    )
+    _grouped = re.compile(r"(?<!\d)(?<!\d[ \-])([12](?:[ \-]?\d){9})(?![ \-]?\d)")
 
     def detect(self, text: str) -> Iterable[Match]:
         norm = _normalise_digits(text)
@@ -42,15 +92,33 @@ class SaudiNationalIdDetector(Detector):
                 start=m.start(1), end=m.end(1), value=value, detector=self.name,
                 notes="checksum-valid; not verified against any registry",
             )
+        labels = [m.span() for m in self._grouped_context.finditer(norm)]
+        for m in self._grouped.finditer(norm) if labels else ():
+            raw = m.group(1)
+            if raw.isdigit():
+                continue  # contiguous form is handled above
+            if not _one_separator_style(raw) or not _near(m.start(1), m.end(1), labels):
+                continue
+            value = _digits(raw)
+            if not saudi_id_is_valid(value):
+                continue
+            is_iqama = value[0] == "2"
+            yield Match(
+                entity_type=EntityType.SAUDI_IQAMA if is_iqama else EntityType.SAUDI_NATIONAL_ID,
+                category=Category.NATIONAL_IDENTIFIER,
+                confidence=Confidence.HIGH,
+                start=m.start(1), end=m.end(1), value=value, detector=self.name,
+                notes="checksum-valid, grouped digits next to an ID label; not verified against any registry",
+            )
 
 
 class SaudiIbanDetector(Detector):
     name = "saudi_iban"
-    _pattern = re.compile(r"(?<![A-Z0-9])SA\d{2}(?:\s?[A-Z0-9]){20}(?![A-Z0-9])", re.IGNORECASE)
+    _pattern = re.compile(r"(?<![A-Z0-9])SA\d{2}(?:[\s\-]?[A-Z0-9]){20}(?![A-Z0-9])", re.IGNORECASE)
 
     def detect(self, text: str) -> Iterable[Match]:
         for m in self._pattern.finditer(text):
-            compact = re.sub(r"\s", "", m.group(0)).upper()
+            compact = re.sub(r"[\s\-]", "", m.group(0)).upper()
             if len(compact) != 24 or not iban_mod97_is_valid(compact):
                 continue
             yield Match(
@@ -62,15 +130,22 @@ class SaudiIbanDetector(Detector):
 
 class SaudiMobileDetector(Detector):
     name = "saudi_mobile"
-    _pattern = re.compile(r"(?<!\d)(?:(?:00|\+)?966|0)5\d{8}(?!\d)")
+    # Accepts +966 / 00966 / 966 / 0 prefixes, an optional trunk zero after
+    # the country code ("+966 (0)50 ..."), and digits grouped by spaces or
+    # dashes ("050 123 4567", "+966-50-123-4567").
+    _pattern = re.compile(
+        r"(?<!\d)(?P<prefix>(?:\+|00)?966[ \-]?(?:\(0\)[ \-]?|0)?|0)(?P<nsn>5(?:[ \-]?\d){8})(?!\d)"
+    )
 
     def detect(self, text: str) -> Iterable[Match]:
         norm = _normalise_digits(text)
         for m in self._pattern.finditer(norm):
+            if not _phone_grouping_ok(m.group("nsn"), _MOBILE_SHAPES):
+                continue
             yield Match(
                 entity_type=EntityType.SAUDI_MOBILE, category=Category.CONTACT,
                 confidence=Confidence.MEDIUM, start=m.start(), end=m.end(),
-                value=m.group(0), detector=self.name,
+                value=_digits(m.group(0)), detector=self.name,
                 notes="format-only; no checksum exists for MSISDN",
             )
 
@@ -122,15 +197,19 @@ class SaudiLandlineDetector(Detector):
     Distinct prefix from mobile (5...), so it is reliable standalone.
     """
     name = "saudi_landline"
-    _pattern = re.compile(r"(?<!\d)(?:(?:00|\+)?966|0)1[1-7]\d{7}(?!\d)")
+    _pattern = re.compile(
+        r"(?<!\d)(?P<prefix>(?:\+|00)?966[ \-]?(?:\(0\)[ \-]?|0)?|0)(?P<nsn>1[1-7](?:[ \-]?\d){7})(?!\d)"
+    )
 
     def detect(self, text: str) -> Iterable[Match]:
         norm = _normalise_digits(text)
         for m in self._pattern.finditer(norm):
+            if not _phone_grouping_ok(m.group("nsn"), _LANDLINE_SHAPES):
+                continue
             yield Match(
                 entity_type=EntityType.SAUDI_LANDLINE, category=Category.CONTACT,
                 confidence=Confidence.MEDIUM, start=m.start(), end=m.end(),
-                value=m.group(0), detector=self.name,
+                value=_digits(m.group(0)), detector=self.name,
                 notes="format-only; no checksum exists for a landline number",
             )
 
