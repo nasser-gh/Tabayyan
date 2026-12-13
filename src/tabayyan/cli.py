@@ -5,8 +5,12 @@ Commands:
   tabayyan redact  [paths...]  detect + redact, print sanitised text
 
 Reads stdin when no path is given or path is '-'. Supports batch over
-files and directories. Exit code is non-zero when entities are found,
-so it slots into CI / pre-commit gates.
+files and directories.
+
+Exit codes:
+  0  clean run (or findings without --fail-on-find)
+  1  entities found and --fail-on-find was given (CI / pre-commit gates)
+  2  usage or input error (a path that is missing or cannot be read)
 """
 from __future__ import annotations
 
@@ -28,8 +32,20 @@ _CONFIDENCE_ORDER = {Confidence.LOW: 0, Confidence.MEDIUM: 1, Confidence.HIGH: 2
 _TEXT_SUFFIXES = {".txt", ".md", ".log", ".json", ".csv", ".eml", ".text"}
 
 
+# Paths that could not be read during the current main() call. A gate that
+# scanned nothing must not report a clean pass, so main() exits 2 when this
+# is non-empty.
+_INPUT_ERRORS: list[str] = []
+
+
+def _input_error(path: str, reason: object = "no such file or directory") -> None:
+    _INPUT_ERRORS.append(path)
+    print(f"tabayyan: cannot read '{path}': {reason}", file=sys.stderr)
+
+
 def _iter_inputs(paths: list[str]) -> Iterable[tuple[str, str]]:
-    """Yield (source_name, text). '-' or empty -> stdin."""
+    """Yield (source_name, text). '-' or empty -> stdin. Unreadable paths are
+    reported on stderr and recorded in _INPUT_ERRORS."""
     if not paths or paths == ["-"]:
         yield ("<stdin>", sys.stdin.read())
         return
@@ -41,11 +57,17 @@ def _iter_inputs(paths: list[str]) -> Iterable[tuple[str, str]]:
         if p.is_dir():
             for child in sorted(p.rglob("*")):
                 if child.is_file() and child.suffix.lower() in _TEXT_SUFFIXES:
-                    yield (str(child), child.read_text(encoding="utf-8", errors="replace"))
+                    try:
+                        yield (str(child), child.read_text(encoding="utf-8", errors="replace"))
+                    except OSError as exc:
+                        _input_error(str(child), exc)
         elif p.is_file():
-            yield (str(p), p.read_text(encoding="utf-8", errors="replace"))
+            try:
+                yield (str(p), p.read_text(encoding="utf-8", errors="replace"))
+            except OSError as exc:
+                _input_error(raw, exc)
         else:
-            print(f"tabayyan: cannot read '{raw}'", file=sys.stderr)
+            _input_error(raw)
 
 
 def _engine_from_args(args) -> DetectionEngine:
@@ -74,9 +96,13 @@ def _cmd_scan(args) -> int:
     if args.stream:
         for raw in args.paths:
             if raw in ("", "-"):
-                print("tabayyan: --stream requires file paths, not stdin", file=sys.stderr)
+                _input_error(raw, "--stream requires file paths, not stdin")
                 continue
-            matches = _filter_matches(list(scan_file(raw, engine)), args)
+            try:
+                matches = _filter_matches(list(scan_file(raw, engine)), args)
+            except OSError as exc:
+                _input_error(raw, exc)
+                continue
             if matches:
                 found_any = True
             if args.json:
@@ -154,7 +180,11 @@ def _load_watchlist(path: str | None) -> list[str]:
 
 
 def _cmd_domains(args) -> int:
-    watchlist = _load_watchlist(args.watchlist)
+    try:
+        watchlist = _load_watchlist(args.watchlist)
+    except OSError as exc:
+        _input_error(args.watchlist, exc)
+        return 2
     found_any = False
     report = []
     for name, text in _iter_inputs(args.paths):
@@ -220,7 +250,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    _INPUT_ERRORS.clear()
+    code = args.func(args)
+    return 2 if _INPUT_ERRORS else code
 
 
 if __name__ == "__main__":

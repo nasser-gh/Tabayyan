@@ -18,6 +18,26 @@
   usage. Committed SVGs use a system-sans fallback so they render without web
   fonts.
 
+## 0.8.1
+Security hardening. Upgrade recommended for anyone using `partial` mode,
+tool/function calling, or the CLI as a CI gate.
+
+- **Fix (leak, partial mode):** a value no longer than `keep_last` was returned
+  unredacted (`MRN: 4821` came back as-is with the default `keep_last=4`).
+  Partial mode now fails closed and masks the whole value.
+- **Fix (unscanned content):** `protect_messages()` now redacts OpenAI
+  `tool_calls` / legacy `function_call` arguments and Anthropic `tool_use`
+  input and `tool_result` content. These previously left the guard untouched.
+- **Fix (tokenize):** a generated token can no longer collide with a literal
+  such as `<SAUDI_NATIONAL_ID_1>` already present in the input, which made
+  `restore()` inject a detected value into text the author wrote.
+- **Fix (audit log):** the JSONL audit file is created owner-only (0600) and
+  writes are serialized within a process.
+- **Fix (CLI):** a missing or unreadable path now exits `2` instead of `0`, so
+  a CI / pre-commit gate that scanned nothing cannot look like a clean pass.
+- **Fix (streaming):** `scan_file()` no longer drops the `label` of custom
+  detector matches.
+
 ## 0.8.0
 - **Playground (demo web UI):** a new `playground/` FastAPI app — a lightweight,
   fully-offline demo that lets anyone try Tabayyan in the browser (highlighted

@@ -18,6 +18,8 @@ live, external endpoints (e.g. *.openai.azure.com) are flagged.
 from __future__ import annotations
 
 import json
+import os
+import threading
 import warnings
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -89,18 +91,27 @@ class ProtectResult:
 
 
 class AuditLog:
-    """Append-only audit sink. Writes JSONL to a path and/or a callable."""
+    """Append-only audit sink. Writes JSONL to a path and/or a callable.
+
+    The file is created owner-only (0600) on POSIX; on Windows restrict the
+    containing directory instead. Writes are serialized within one process.
+    Use one writer process per audit file.
+    """
 
     def __init__(self, path: str | None = None, sink: Callable[[AuditRecord], None] | None = None):
         self.path = path
         self.sink = sink
         self.records: list[AuditRecord] = []
+        self._lock = threading.Lock()
 
     def record(self, rec: AuditRecord) -> None:
-        self.records.append(rec)
-        if self.path:
-            with open(self.path, "a", encoding="utf-8") as fh:
-                fh.write(rec.to_json() + "\n")
+        line = rec.to_json() + "\n"
+        with self._lock:
+            self.records.append(rec)
+            if self.path:
+                fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+                with os.fdopen(fd, "a", encoding="utf-8") as fh:
+                    fh.write(line)
         if self.sink:
             self.sink(rec)
 
@@ -189,16 +200,75 @@ class Guard:
             self.audit.record(rec)
         return ProtectResult(text=out_text, audit=rec, blocked=block, vault=vault, matches=matches)
 
+    # --- tool payloads: PII hides in function arguments and tool results ---
+    def _protect_nested(self, value, destination, audits, vault):
+        """Redact every string in a JSON-like value. Returns (copy, blocked)."""
+        if isinstance(value, str):
+            if not value:
+                return value, False
+            pr = self.protect(value, destination=destination)
+            audits.append(pr.audit)
+            vault.update(pr.vault)
+            return pr.text, pr.blocked
+        if isinstance(value, list):
+            pairs = [self._protect_nested(v, destination, audits, vault) for v in value]
+            return [p[0] for p in pairs], any(p[1] for p in pairs)
+        if isinstance(value, dict):
+            out, blocked = {}, False
+            for key, item in value.items():
+                out[key], item_blocked = self._protect_nested(item, destination, audits, vault)
+                blocked = blocked or item_blocked
+            return out, blocked
+        return value, False
+
+    def _protect_content_part(self, part, destination, audits, vault):
+        """Redact one content block: text, Anthropic tool_use input, or
+        tool_result content. Other blocks (images) are returned unchanged."""
+        if not isinstance(part, dict):
+            return part, False
+        if isinstance(part.get("text"), str) and part["text"]:
+            text, blocked = self._protect_nested(part["text"], destination, audits, vault)
+            return {**part, "text": text}, blocked
+        if part.get("type") == "tool_use" and isinstance(part.get("input"), (dict, list)):
+            new_input, blocked = self._protect_nested(part["input"], destination, audits, vault)
+            return {**part, "input": new_input}, blocked
+        if part.get("type") == "tool_result":
+            inner = part.get("content")
+            if isinstance(inner, str):
+                text, blocked = self._protect_nested(inner, destination, audits, vault)
+                return {**part, "content": text}, blocked
+            if isinstance(inner, list):
+                pairs = [self._protect_content_part(p, destination, audits, vault) for p in inner]
+                return {**part, "content": [p[0] for p in pairs]}, any(p[1] for p in pairs)
+        return part, False
+
+    def _protect_call_arguments(self, call, destination, audits, vault):
+        """Redact an OpenAI-style call's JSON-string `arguments`. Accepts both
+        {"function": {"arguments": ...}} and the legacy flat function_call."""
+        if not isinstance(call, dict):
+            return call, False
+        fn = call.get("function")
+        target = fn if isinstance(fn, dict) else call
+        args = target.get("arguments")
+        if not (isinstance(args, str) and args):
+            return call, False
+        text, blocked = self._protect_nested(args, destination, audits, vault)
+        if target is call:
+            return {**call, "arguments": text}, blocked
+        return {**call, "function": {**fn, "arguments": text}}, blocked
+
     def protect_messages(self, messages, destination: str | None = None):
         """Redact a list of chat messages. SDK-agnostic building block.
 
         Handles three content shapes seen across OpenAI/Azure/Anthropic SDKs:
           * str content                      -> redacted
-          * list of parts (multimodal)       -> text parts redacted, others kept
+          * list of parts (multimodal)       -> text parts redacted; Anthropic
+            tool_use input and tool_result content redacted; others kept
           * missing/None content             -> passed through
+          * tool_calls / function_call       -> JSON-string arguments redacted
         Applies to every role (PII can appear in system/tool/assistant text).
 
-        Returns (safe_messages, audits, merged_vault). `audits` is one
+        Returns (safe_messages, audits, merged_vault, blocked). `audits` is one
         AuditRecord per redacted text span group; `merged_vault` lets you
         restore tokens across the whole exchange (tokenize mode).
         """
@@ -207,27 +277,36 @@ class Guard:
         vault: dict = {}
         blocked = False
         for msg in messages:
-            content = msg.get("content") if isinstance(msg, dict) else None
+            if not isinstance(msg, dict):
+                safe.append(msg)
+                continue
+            out = msg
+            content = msg.get("content")
             if isinstance(content, str) and content:
-                pr = self.protect(content, destination=destination)
-                audits.append(pr.audit)
-                vault.update(pr.vault)
-                blocked = blocked or pr.blocked
-                safe.append({**msg, "content": pr.text})
+                text, hit = self._protect_nested(content, destination, audits, vault)
+                blocked = blocked or hit
+                out = {**out, "content": text}
             elif isinstance(content, list):
                 new_parts = []
                 for part in content:
-                    if isinstance(part, dict) and isinstance(part.get("text"), str) and part["text"]:
-                        pr = self.protect(part["text"], destination=destination)
-                        audits.append(pr.audit)
-                        vault.update(pr.vault)
-                        blocked = blocked or pr.blocked
-                        new_parts.append({**part, "text": pr.text})
-                    else:
-                        new_parts.append(part)
-                safe.append({**msg, "content": new_parts})
-            else:
-                safe.append(msg)
+                    new_part, hit = self._protect_content_part(part, destination, audits, vault)
+                    blocked = blocked or hit
+                    new_parts.append(new_part)
+                out = {**out, "content": new_parts}
+            if isinstance(msg.get("tool_calls"), list):
+                new_calls = []
+                for call in msg["tool_calls"]:
+                    new_call, hit = self._protect_call_arguments(call, destination, audits, vault)
+                    blocked = blocked or hit
+                    new_calls.append(new_call)
+                out = {**out, "tool_calls": new_calls}
+            if isinstance(msg.get("function_call"), dict):
+                new_call, hit = self._protect_call_arguments(
+                    msg["function_call"], destination, audits, vault
+                )
+                blocked = blocked or hit
+                out = {**out, "function_call": new_call}
+            safe.append(out)
         return safe, audits, vault, blocked
 
     # --- provider-agnostic wrapper: one guard, every SDK (duck-typed) ---
