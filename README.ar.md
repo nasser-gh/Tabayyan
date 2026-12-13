@@ -25,6 +25,13 @@
 ```bash
 pip install tabayyan
 ```
+
+> [!IMPORTANT]
+> **التوزيع الرسمي.** الحزمة الوحيدة المنشورة من هذا المستودع هي
+> [`tabayyan`](https://pypi.org/project/tabayyan/) على PyPI. الحزم ذات الأسماء
+> المشابهة هي forks مستقلة لا تُدار ولا تُراجَع هنا.
+> وهي تثبّت نفس الاسم `import tabayyan`، فتثبيت إحداها مع `tabayyan` يكتب فوقها.
+> ثبّت واحدة فقط.
 ```python
 from tabayyan import scan, scan_and_redact, RedactionMode
 
@@ -88,4 +95,4 @@ register_saudi_recognizers(analyzer)   # SA_NATIONAL_ID, SA_IQAMA, SA_IBAN, ...
 
 ## الترخيص
 
-[Apache-2.0](LICENSE). المساهمات مرحّب بها—قاعدة واحدة صارمة: **بيانات synthetic فقط، لا تُودِع أي بيانات شخصية حقيقية أبداً.**
+[Apache-2.0](LICENSE). حقوق النشر 2026 ناصر الغامدي ومساهمو Tabayyan، ويجب على أي إعادة توزيع أو fork الإبقاء على الإسناد في [NOTICE](NOTICE). المساهمات مرحّب بها—قاعدة واحدة صارمة: **بيانات synthetic فقط، لا تُودِع أي بيانات شخصية حقيقية أبداً.**

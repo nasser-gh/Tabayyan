@@ -138,6 +138,14 @@ pip install "tabayyan[presidio]" # + Microsoft Presidio recognizers
 # from source (dev): pip install -e ".[dev]"
 ```
 
+> [!IMPORTANT]
+> **Official distribution.** The only package published from this repository
+> is [`tabayyan`](https://pypi.org/project/tabayyan/) on PyPI. Packages with
+> similar names are independent forks: they are
+> not maintained, reviewed, or endorsed here. They install the same
+> `import tabayyan` namespace, so installing one alongside `tabayyan`
+> overwrites it. Install only one.
+
 ## Quick start
 
 ```python
@@ -432,4 +440,5 @@ and the design rationale lives in the [ADRs](docs/adr/README.md).
 
 ## License
 
-Apache-2.0.
+[Apache-2.0](LICENSE). Copyright 2026 Nasser AlGhamdi and Tabayyan contributors.
+Redistributions and forks must keep the attribution in [NOTICE](NOTICE).
