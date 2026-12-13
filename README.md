@@ -141,7 +141,7 @@ pip install "tabayyan[presidio]" # + Microsoft Presidio recognizers
 > [!IMPORTANT]
 > **Official distribution.** The only package published from this repository
 > is [`tabayyan`](https://pypi.org/project/tabayyan/) on PyPI. Packages with
-> similar names, including `tabayyan-privacy`, are independent forks: they are
+> similar names are independent forks: they are
 > not maintained, reviewed, or endorsed here. They install the same
 > `import tabayyan` namespace, so installing one alongside `tabayyan`
 > overwrites it. Install only one.

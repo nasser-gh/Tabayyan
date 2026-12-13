@@ -29,7 +29,7 @@ pip install tabayyan
 > [!IMPORTANT]
 > **التوزيع الرسمي.** الحزمة الوحيدة المنشورة من هذا المستودع هي
 > [`tabayyan`](https://pypi.org/project/tabayyan/) على PyPI. الحزم ذات الأسماء
-> المشابهة، ومنها `tabayyan-privacy`، هي forks مستقلة لا تُدار ولا تُراجَع هنا.
+> المشابهة هي forks مستقلة لا تُدار ولا تُراجَع هنا.
 > وهي تثبّت نفس الاسم `import tabayyan`، فتثبيت إحداها مع `tabayyan` يكتب فوقها.
 > ثبّت واحدة فقط.
 ```python
