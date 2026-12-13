@@ -7,8 +7,12 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest (26.04) no longer ships Python 3.9, which the
+    # project still supports (requires-python >= 3.9).
+    runs-on: ubuntu-24.04
     strategy:
+      # One version failing must not cancel the others.
+      fail-fast: false
       matrix:
         python-version: ["3.9", "3.11", "3.13"]
     steps:
