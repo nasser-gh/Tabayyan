@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+
+## 0.14.0
+One addition and two fixes. The addition changes default behaviour: more text
+is redacted as `arabic_name` than before.
+
 - **Saudi name lexicon:** the Arabic name detector now also recognises names
   from a built-in list of common Saudi given and family names, without needing
   a title, a label or a particle. On the realistic benchmark Arabic-name
