@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+
+## 0.12.1
+Detection fixes and a new benchmark. No API changes.
+
 - **Fixes found by the realistic benchmark.** Five defects, each with a
   regression test (`tests/test_benchmark_findings.py`):
   - CR: the usual written form "السجل التجاري" (with the article) was not
