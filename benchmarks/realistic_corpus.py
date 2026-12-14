@@ -59,6 +59,24 @@ FEMALE_EN = ["Noura", "Sara", "Reem", "Haifa", "Munira", "Latifa", "Maha", "Amal
 FAMILY_EN = ["Al-Qahtani", "Alotaibi", "Al-Dosari", "Alshehri", "Al-Zahrani", "Alharbi",
              "Al-Mutairi", "Alshammari", "Al-Anazi", "Al-Subaie", "Almalki", "Al-Amri",
              "Aljuhani", "Al-Asiri", "Alqarni", "Al-Tamimi"]
+# Held-out names. Real, but less common, and DELIBERATELY ABSENT from the
+# library's name lexicon (tests enforce this). A lexicon always has gaps; this
+# slice measures what happens in them, so that name recall is not reported
+# only on names the lexicon was built to contain.
+RARE_MALE_AR = ["هذال", "مطلق", "غازي", "عايض", "مسفر", "دخيل", "شافي", "معيض", "عوض", "مرزوق",
+                "حمود", "عطية", "مناحي", "فلاح", "عقاب", "ثامر", "ضاوي", "رده", "سفر", "مفرح"]
+RARE_FEMALE_AR = ["وضحى", "مزنة", "نوير", "شيخة", "قماشة", "عذاري", "طرفة", "هيلة", "صيتة", "بخيتة"]
+RARE_FAMILY_AR = ["الغشام", "الحميدان", "العجاجي", "المقبل", "البراك", "الفوزان", "الجريسي",
+                  "السحيباني", "الخريجي", "المهيدب", "العثيم", "الدغيثر", "الربيعان", "الزامل",
+                  "القصبي", "الحقباني", "المزروع", "العبيكان", "الشثري", "المعجل"]
+
+# Which pool the name being rendered draws from. Set by render() per slot.
+#   common  given and family from the common lists
+#   mixed   exactly one part from the held-out lists
+#   rare    both parts from the held-out lists
+NAME_POOLS = [("common", 60), ("mixed", 20), ("rare", 20)]
+_pool = {"given": "common", "family": "common"}
+
 _EMAIL_DOMAINS = ["example.com", "example.sa", "example.org", "mail.example.net", "corp.example"]
 
 
@@ -189,23 +207,45 @@ _CR = [
 
 
 def _m(rng):
-    return rng.choice(MALE_AR)
+    return rng.choice(RARE_MALE_AR if _pool["given"] == "rare" else MALE_AR)
 
 
 def _f(rng):
-    return rng.choice(FEMALE_AR)
+    return rng.choice(RARE_FEMALE_AR if _pool["given"] == "rare" else FEMALE_AR)
+
+
+def _any(rng):
+    return _m(rng) if rng.random() < 0.6 else _f(rng)
 
 
 def _fam(rng):
-    return rng.choice(FAMILY_AR)
+    return rng.choice(RARE_FAMILY_AR if _pool["family"] == "rare" else FAMILY_AR)
+
+
+def _set_name_pool(rng) -> str:
+    """Choose the pool for the next Arabic name and return its label."""
+    total = sum(w for _, w in NAME_POOLS)
+    x, label = rng.uniform(0, total), NAME_POOLS[-1][0]
+    for name, weight in NAME_POOLS:
+        x -= weight
+        if x <= 0:
+            label = name
+            break
+    if label == "mixed":
+        rare_part = rng.choice(["given", "family"])
+        _pool["given"] = "rare" if rare_part == "given" else "common"
+        _pool["family"] = "rare" if rare_part == "family" else "common"
+    else:
+        _pool["given"] = _pool["family"] = label
+    return label
 
 
 _NAME_AR = [
-    ("given + family", 34, lambda r: f"{r.choice(MALE_AR + FEMALE_AR)} {_fam(r)}"),
+    ("given + family", 34, lambda r: f"{_any(r)} {_fam(r)}"),
     ("given bin given family", 18, lambda r: f"{_m(r)} بن {_m(r)} {_fam(r)}"),
     ("given given family", 20, lambda r: f"{_m(r)} {_m(r)} {_fam(r)}"),
     ("given bint given family", 12, lambda r: f"{_f(r)} بنت {_m(r)} {_fam(r)}"),
-    ("given only", 10, lambda r: r.choice(MALE_AR + FEMALE_AR)),
+    ("given only", 10, lambda r: _any(r)),
     ("kunya (أبو/أم)", 6, lambda r: f"{r.choice(['أبو', 'أم'])} {_m(r)}"),
 ]
 
@@ -399,6 +439,7 @@ class Span:
     type: str
     format: str = ""
     context: str = ""
+    pool: str = ""          # Arabic names only: common | mixed | rare
 
 
 @dataclass
@@ -436,11 +477,12 @@ def render(rng: random.Random, genre: str, template: str) -> Document:
             doc.noise.append(Span(pos, pos + len(value), kind))
         else:
             fmt, renderer = _pick(rng, PII_FORMATS[kind])
+            pool = _set_name_pool(rng) if kind == "name_ar" else ""
             rendered = renderer(rng)
             prefix, value, suffix = rendered if isinstance(rendered, tuple) else ("", rendered, "")
             out.append(prefix)
             pos += len(prefix)
-            doc.gold.append(Span(pos, pos + len(value), kind, fmt, tag))
+            doc.gold.append(Span(pos, pos + len(value), kind, fmt, tag, pool))
             out.append(value)
             pos += len(value)
             out.append(suffix)

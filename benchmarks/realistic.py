@@ -84,6 +84,7 @@ def score(corpus, system) -> dict:
     by_format = defaultdict(Counter)
     by_context = defaultdict(Counter)
     by_genre = defaultdict(Counter)
+    by_pool = defaultdict(Counter)
     fp_by_source = Counter()
     fp_by_label = Counter()
     predictions = true_positives = 0
@@ -107,8 +108,11 @@ def score(corpus, system) -> dict:
             outcome = "protected" if ratio >= PROTECTED_AT else ("partial" if hit else "missed")
             labels = {label for s, e, label in preds if _overlaps(s, e, g.start, g.end)}
             typed = outcome == "protected" and EXPECTED[g.type] in labels
-            for table, key in ((by_type, g.type), (by_format, (g.type, g.format)),
-                               (by_context, (g.type, g.context or "-")), (by_genre, doc.genre)):
+            tables = [(by_type, g.type), (by_format, (g.type, g.format)),
+                      (by_context, (g.type, g.context or "-")), (by_genre, doc.genre)]
+            if g.pool:
+                tables.append((by_pool, g.pool))
+            for table, key in tables:
                 table[key]["total"] += 1
                 table[key][outcome] += 1
                 table[key]["typed"] += typed
@@ -141,7 +145,7 @@ def score(corpus, system) -> dict:
 
     return {
         "by_type": by_type, "by_format": by_format, "by_context": by_context,
-        "by_genre": by_genre, "fp_by_source": fp_by_source, "fp_by_label": fp_by_label,
+        "by_genre": by_genre, "by_pool": by_pool, "fp_by_source": fp_by_source, "fp_by_label": fp_by_label,
         "predictions": predictions, "true_positives": true_positives,
         "false_positives": predictions - true_positives, "docs_with_fp": docs_with_fp,
         "docs": len(corpus), "miss_examples": misses, "fp_examples": false_positives,
@@ -250,6 +254,19 @@ def render(results: dict, n: int, seed: int) -> str:
             if tt == t:
                 L.append(_row([t, ctx, c["total"], _pct(c["protected"], c["total"])]))
 
+    L += ["", "## Arabic names: inside and outside the lexicon", "",
+          "The corpus draws Arabic names from two sources: common names, and a held-out",
+          "list of less common names that is deliberately kept out of the library's name",
+          "lexicon. `mixed` has one part from each. Real text sits somewhere between the",
+          "first row and the last, depending on how common the names in it are.", "",
+          _row(["Names drawn from", "Values", "Protected %", "Partial", "Missed"]),
+          "|---|---:|---:|---:|---:|"]
+    for pool in ("common", "mixed", "rare"):
+        c = tab["by_pool"][pool]
+        label = {"common": "common names only", "mixed": "one common part, one held-out part",
+                 "rare": "held-out names only"}[pool]
+        L.append(_row([label, c["total"], _pct(c["protected"], c["total"]), c["partial"], c["missed"]]))
+
     L += ["", "## By genre (Tabayyan, all types)", "",
           _row(["Genre", "Values", "Protected %"]), "|---|---:|---:|"]
     for genre, c in sorted(tab["by_genre"].items()):
@@ -328,8 +345,9 @@ def render(results: dict, n: int, seed: int) -> str:
         "  results are optimistic about text it does not resemble.",
         "- **Format mix is a judgement.** Use the per-format table, not the blended",
         "  percentage, to predict behaviour on your own data.",
-        "- **Names are drawn from short lists** of common given and family names.",
-        "  Recall on rarer names will be lower than shown.",
+        "- **Names are drawn from short lists.** The held-out list estimates behaviour",
+        "  on names outside the lexicon, but both lists are small and were chosen by",
+        "  the project. The share of real names the lexicon covers is not measured.",
         "- **A random order number can be a valid ID.** About one in ten random",
         "  10-digit numbers starting with 1 or 2 passes the National ID checksum.",
         "  Those appear here as false positives; in practice they cannot be told",
