@@ -21,3 +21,29 @@
 
 HIGH is reserved for checksum-backed types. LOW types need contextual
 confirmation before action.
+
+## Grouped digits
+
+Identifiers are also detected when written in groups, as people type them.
+
+| Type | Accepted forms | Rule |
+|---|---|---|
+| Mobile | `050 123 4567`, `050-123-4567`, `0501 234 567`, `+966 50 123 4567`, `+966 (0)50 123 4567` | one separator style, a known phone layout |
+| Landline | `011 465 1234`, `011-4651234`, `+966 11 465 1234` | one separator style, a known phone layout |
+| IBAN | `SA03 8000 ...`, `SA03-8000-...` | mod-97 still required |
+| National ID / Iqama | `1010 8645 42`, `1010-8645-42` | checksum **and** an ID label nearby (`ID`, `الهوية`, `الإقامة`, `iqama`) |
+
+Limits, stated plainly:
+
+- A grouped National ID with no label nearby is **not** detected. IDs have no
+  standard grouping and one in ten random 10-digit runs passes the checksum,
+  so a label is required to keep precision. Contiguous IDs need no label.
+- Mixed separators (`05-12-2024 12`) are rejected so timestamps do not read as
+  phone numbers.
+- Any `05X XXX XXXX` or `01X XXX XXXX` run is treated as a phone number. On
+  number-heavy text such as invoice or serial columns this can flag a value
+  that only happens to have that layout. Use `--min-confidence high` or
+  `--exclude saudi_mobile saudi_landline` where that matters.
+- The match `value` is the compact form (separators removed); the span covers
+  the text as written.
+

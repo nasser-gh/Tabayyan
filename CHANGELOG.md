@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **Detection (grouped digits):** identifiers written in groups are now
+  detected. Mobile and landline numbers accept spaces or dashes
+  (`050 123 4567`, `+966-50-123-4567`, `+966 (0)50 ...`); IBANs accept dashes
+  as well as spaces (a dashed IBAN was previously mis-read as a partial card
+  number, leaking its first and last characters); a grouped National ID /
+  Iqama (`1010 8645 42`) is detected when an ID label is nearby. Mixed
+  separators and non-phone layouts are rejected to protect precision. For
+  phones the match `value` is now the compact form. See
+  [docs/detectors.md](docs/detectors.md#grouped-digits) for the limits.
 - **Attribution:** named the copyright holder in `LICENSE`, added a `NOTICE`
   file (shipped in the wheel and sdist), set `authors` / `maintainers` in the
   package metadata, and added an "Official distribution" note to both READMEs
