@@ -101,9 +101,47 @@ def test_following_word_that_is_not_a_surname_is_left_alone(text, expected):
     assert names(text) == expected
 
 
-def test_out_of_lexicon_given_name_is_a_known_gap():
-    # Stated limit: the family name is covered, the unknown given name is not.
-    assert names("هذال القحطاني") == ["القحطاني"]
+# --- given names the lexicon does not contain -------------------------------
+@pytest.mark.parametrize("text, expected", [
+    ("هذال القحطاني", ["هذال القحطاني"]),
+    ("مرزوق القرني", ["مرزوق القرني"]),
+    ("ثامر فلاح الزهراني", ["ثامر فلاح الزهراني"]),       # two unknown given names
+    ("يا مناحي الرشيدي وينك", ["مناحي الرشيدي"]),
+    ("كلم بخيتة البلوي", ["بخيتة البلوي"]),
+    ("حساب مزنة البقمي", ["مزنة البقمي"]),
+    ("تم تحويل مفرح القحطاني", ["مفرح القحطاني"]),
+    ("اتصل هذال القحطاني", ["هذال القحطاني"]),
+])
+def test_unknown_given_name_before_a_clear_family_name_is_covered(text, expected):
+    # Covering only the family name would leave a half-redacted name.
+    assert names(text) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "كلمت القحطاني أمس",          # verb
+    "راجعنا القحطاني",
+    "قال القحطاني إن الطلب جاهز",
+    "المهندس القحطاني حضر",        # title
+    "مع الشهراني",                 # preposition
+    "ملف القحطاني جاهز",           # something the person has
+    "سيارة الدوسري",
+    "زوجة العتيبي",
+    "موظف القحطاني",
+    "طلب العنزي مرفوض",
+    "رقمه القحطاني",               # pronoun ending
+])
+def test_ordinary_word_before_a_family_name_is_left_alone(text):
+    (found,) = names(text)
+    assert " " not in found, found
+
+
+def test_looking_back_stops_after_two_words_and_never_before_a_brand():
+    assert names("ثامر فلاح ضاوي الزهراني") == ["فلاح ضاوي الزهراني"]
+    assert names("فرع الراجحي") == []
+    assert names("شركة أبناء القحطاني") == ["القحطاني"]
+
+
+def test_unknown_given_and_unknown_family_is_a_known_gap():
     assert names("هذال الغشام") == []
 
 

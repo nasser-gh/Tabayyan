@@ -274,12 +274,12 @@ the way people type them:
 
 | 4,000 synthetic documents, 21 genres | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 92.7% | 41.1% |
-| All types, including ones not supported | 81.2% | 36.0% |
+| Supported types: values fully protected | 93.3% | 41.1% |
+| All types, including ones not supported | 81.8% | 36.0% |
 | False positives per 1,000 documents | 9.0 | 37.0 |
 
 Checksum-backed identifiers and emails are fully covered. Arabic names are
-covered at 84% overall: about 98% when the name is in the built-in list of
+covered at 87% overall: about 98% when the name is in the built-in list of
 common Saudi names, and about half when it is not. Unlabelled record numbers
 and some phone layouts are missed, and English names and dates of birth are
 not detected at all. The
@@ -436,8 +436,9 @@ Tabayyan is a **detection aid, not a compliance guarantee**.
   production reliance (see docs/REFERENCES.md).
 - **Arabic name** detection is rules plus a list of common Saudi names, not
   ML NER. Names outside the list are found only next to a title, a label or
-  a particle (بن, عبد, أبو), and a known family name can be covered while an
-  unknown given name beside it is not. See docs/detectors.md.
+  a particle (بن, عبد, أبو), or directly beside a listed name. An ordinary
+  word directly before a bare family name can be redacted with it. See
+  docs/detectors.md.
 - **CR** has no public checksum; detection is format + keyword context only.
 - **MRN** has no national format; detection is keyword-context only and is
   inherently lower precision. It is still tagged as **health data**, which

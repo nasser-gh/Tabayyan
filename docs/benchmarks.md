@@ -15,7 +15,7 @@ positives are measured in the same text.
 
 This is the number to look at first, and it is not flattering: on supported
 types roughly 93% of values are fully protected, checksum-backed identifiers
-and emails are at 100%, Arabic names are at 84% (about 98% inside the name
+and emails are at 100%, Arabic names are at 87% (about 98% inside the name
 lexicon, about half outside it), and unlabelled record numbers and some phone
 layouts are missed. English names and
 dates of birth are not detected at all. The report lists every format with its

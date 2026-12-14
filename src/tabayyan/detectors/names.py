@@ -27,6 +27,7 @@ from typing import Iterable
 from ..entities import Category, Confidence, EntityType, Match
 from .base import Detector
 from .name_lexicon import (
+    NOT_A_GIVEN,
     BRAND_FAMILIES, FAMILY_AMBIGUOUS, FAMILY_STRONG, GIVEN_AMBIGUOUS, GIVEN_STRONG,
     GUARD_PROCLITICS, NOT_A_PERSON_AFTER, NOT_A_SURNAME, PARTICLES, PROCLITICS,
     SURNAME_OPENERS, fold,
@@ -153,6 +154,50 @@ def _could_be_surname(word: str, raw: str = "") -> bool:
     )
 
 
+# Endings that mark a verb or a noun with a pronoun attached ("كلمت",
+# "راجعنا", "قالوا", "رقمه"), not a given name.
+_NOT_GIVEN_ENDINGS = ("ت", "نا", "وا", "تم", "ه", "ها", "هم", "ني", "كم")
+_MAX_GIVEN_BEFORE = 2
+
+
+def _could_be_given(word: str, raw: str = "") -> bool:
+    """Whether an unknown token before a family name is plausibly a given name.
+
+    The word before a family name is far more varied than the word after a
+    given name: verbs ("كلمت القحطاني"), titles ("المهندس القحطاني") and
+    prepositions all sit there. So this is stricter than _could_be_surname.
+    """
+    return (
+        3 <= len(word) <= 8
+        and word not in NOT_A_GIVEN
+        and word not in NOT_A_SURNAME
+        and word not in _STOPWORDS_FOLDED
+        and not _is_not_a_person_context(word)
+        and not word.startswith("ال")
+        and not word.startswith(_CONJOINED_ARTICLE)
+        and not (word[0] == "و" and len(word) >= 5)
+        and not word.endswith(_NOT_GIVEN_ENDINGS)
+        and _TANWEEN not in raw
+    )
+
+
+def _extend_before(text: str, tokens: list, i: int) -> int:
+    """Index of the first token of the name, looking back from a family name.
+
+    "مرزوق القرني", "ثامر فلاح الزهراني": the family name is in the lexicon and
+    the given names are not. Leaving them visible would redact half a name.
+    """
+    first = i
+    while first > 0 and i - first < _MAX_GIVEN_BEFORE:
+        p_start, p_end, p_cls = tokens[first - 1]
+        raw = text[p_start:p_end]
+        if (p_cls is not None or not _JOIN.fullmatch(text, p_end, tokens[first][0])
+                or not _could_be_given(fold(raw), raw)):
+            break
+        first -= 1
+    return first
+
+
 def _is_not_a_person_context(word: str) -> bool:
     if word in NOT_A_PERSON_AFTER:
         return True
@@ -214,6 +259,17 @@ def _lexicon_spans(text: str) -> "list[tuple[int, int]]":
             if (_JOIN.fullmatch(text, before_end, start)
                     and _is_not_a_person_context(fold(text[before_start:before_end]))):
                 accepted = False
+        if accepted and kinds[0] == "F" and not cls[1]:
+            # The run opens on an unambiguous family name: unknown words just
+            # before it are the given names, unless they are clearly not.
+            word = fold(text[tokens[i][0]:tokens[i][1]])
+            first = i if word in BRAND_FAMILIES else _extend_before(text, tokens, i)
+            if first < i and first > 0:
+                b_start, b_end, _ = tokens[first - 1]
+                if (_JOIN.fullmatch(text, b_end, tokens[first][0])
+                        and _is_not_a_person_context(fold(text[b_start:b_end]))):
+                    first = i
+            start = tokens[first][0]
         if accepted:
             spans.append((start + cls[1], end))
             i = run[-1] + 1

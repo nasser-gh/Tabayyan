@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **Half-redacted names:** when the family name is in the name list and the
+  given name is not ("مرزوق القرني", "ثامر فلاح الزهراني"), the detector used
+  to cover only the family name and leave the given name visible. It now looks
+  back from an unambiguous family name and takes up to two unknown words
+  before it as given names. On the realistic benchmark partly covered names
+  drop from 41 to 2, and Arabic-name coverage goes from 84.1% to 87.1%. False
+  positives are unchanged. Verbs, titles, prepositions and common nouns
+  ("كلمت القحطاني", "ملف القحطاني") are not taken. **Trade-off:** an
+  ordinary word outside those lists that sits directly before a bare family
+  name ("بضاعة الدوسري") is redacted together with it. See
+  `docs/detectors.md`.
 
 ## 0.14.0
 One addition and two fixes. The addition changes default behaviour: more text

@@ -56,9 +56,18 @@ is ambiguous when it is also an ordinary word: "عمر" (age), "سارة"
 
 - A name outside the lexicon with no title, label or particle is missed.
   On the realistic benchmark that is about half of such names.
-- When the family name is known and the given name is not, only the family
-  name is covered ("هذال القحطاني" leaves "هذال" visible). The reverse case
-  is handled by the surname rule above.
+- When the family name is known and the given names are not, up to two
+  unknown words before an unambiguous family name are taken as given names
+  ("مرزوق القرني", "ثامر فلاح الزهراني"). Verbs, titles, prepositions and
+  common nouns are excluded ("كلمت القحطاني", "ملف القحطاني"), but the
+  exclusion is a word list, not a dictionary: an ordinary word outside it
+  that sits directly before a bare family name ("بضاعة الدوسري") is redacted
+  with the name. Measured against the vocabulary of Arabic newswire, about
+  28% of ordinary word occurrences would pass the filter if they stood in
+  that position. This errs toward redacting one word too many over leaving
+  half a name visible. It does not apply to ambiguous or brand family names.
+- A name with both parts outside the lexicon and no title, label or particle
+  is still missed ("هذال الغشام").
 - The lexicon is Saudi-centred. Names common elsewhere in the Arab world are
   less well covered.
 - Latin-script names are not detected.
