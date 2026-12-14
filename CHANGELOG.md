@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+
+## 0.11.0
+Version numbers 0.9.x and 0.10.x are intentionally skipped, so that releases
+of `tabayyan` cannot be confused with unofficial packages that used those
+numbers. Nothing was published from this repository under them.
+
 - **Detection (grouped digits):** identifiers written in groups are now
   detected. Mobile and landline numbers accept spaces or dashes
   (`050 123 4567`, `+966-50-123-4567`, `+966 (0)50 ...`); IBANs accept dashes
