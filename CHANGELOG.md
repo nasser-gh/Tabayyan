@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+
+## 0.12.0
+Two additions, both opt-in and both experimental (see
+[docs/api-stability.md](docs/api-stability.md)). Nothing changes for existing
+code that does not pass `policy=` or `guard_response=`.
+
 - **Reply protection (experimental):** the Guard can now check what the model
   sends back. `Guard.protect_response(text)` scans reply text, and
   `Guard.wrap(..., guard_response=True)` applies it to OpenAI- and
