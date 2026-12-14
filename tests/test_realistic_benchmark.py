@@ -69,7 +69,7 @@ def test_checksum_and_format_types_are_fully_protected(result, kind):
 # not one-point shifts.
 @pytest.mark.parametrize("kind, floor", [
     ("nid", 0.88), ("mobile", 0.85), ("landline", 0.80), ("mrn", 0.72),
-    ("name_ar", 0.76),
+    ("name_ar", 0.79),
 ])
 def test_recall_floors(result, kind, floor):
     assert rate(result, kind) >= floor, f"{kind} fell to {rate(result, kind):.3f}"
