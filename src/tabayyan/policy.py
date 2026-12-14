@@ -78,7 +78,7 @@ _ENTITIES = {e.value: e for e in EntityType}
 _CLASSIFICATIONS = {c.value: c for c in Classification}
 
 _TOP_KEYS = {
-    "name", "version", "home", "trust_sa_tld", "unknown_destination",
+    "name", "version", "description", "home", "trust_sa_tld", "unknown_destination",
     "default_action", "response_action", "destinations", "rules",
 }
 _DESTINATION_KEYS = {"name", "hosts", "jurisdiction", "transfer_basis", "evidence"}
@@ -191,6 +191,7 @@ class ResidencyPolicy:
         trust_sa_tld: bool = False,
         name: str | None = None,
         version: str | None = None,
+        description: str | None = None,
     ) -> None:
         self.destinations = tuple(destinations)
         self.rules = tuple(rules)
@@ -201,6 +202,7 @@ class ResidencyPolicy:
         self.trust_sa_tld = trust_sa_tld
         self.name = name
         self.version = version
+        self.description = description
         self._validate()
         self.policy_id = self._fingerprint()
 
@@ -232,11 +234,32 @@ class ResidencyPolicy:
             trust_sa_tld=_as_bool(data, "trust_sa_tld", "policy", default=False),
             name=_as_str(data, "name", "policy", default=None),
             version=_as_str(data, "version", "policy", default=None),
+            description=_as_str(data, "description", "policy", default=None),
         )
+
+    @classmethod
+    def from_preset(cls, name: str, destinations: "Sequence[dict]" = (),
+                    **overrides) -> "ResidencyPolicy":
+        """Build a policy from a built-in sector preset plus your destinations.
+
+            ResidencyPolicy.from_preset("health", destinations=[
+                {"name": "in-kingdom-llm", "hosts": ["llm.example.sa"], "jurisdiction": "SA"},
+            ])
+
+        A preset is a set of rules and defaults; it declares no endpoints,
+        because only you know where yours are hosted. Top-level keys can be
+        overridden (`unknown_destination="outside"`, `home="AE"`, ...). See
+        `preset_names()` and docs/residency-policy.md. Presets are starting
+        points to review, not statements of what any regulation requires.
+        """
+        data = preset_dict(name)
+        data["destinations"] = list(destinations)
+        data.update(overrides)
+        return cls.from_dict(data)
 
     def to_dict(self) -> dict:
         """Canonical, JSON-serialisable form (also the fingerprint input)."""
-        return {
+        data = {
             "name": self.name,
             "version": self.version,
             "home": self.home,
@@ -251,6 +274,11 @@ class ResidencyPolicy:
             ],
             "rules": [_rule_to_dict(r) for r in self.rules],
         }
+        # Omitted when absent so that policies written before the key existed
+        # keep the same fingerprint.
+        if self.description is not None:
+            data["description"] = self.description
+        return data
 
     # --- evaluation --------------------------------------------------------
     def resolve(self, destination: str | None) -> Resolution:
@@ -388,6 +416,27 @@ class ResidencyPolicy:
         canonical = json.dumps(self.to_dict(), sort_keys=True, ensure_ascii=False,
                                separators=(",", ":"))
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
+
+
+# --- presets ---------------------------------------------------------------
+def preset_names() -> list:
+    """Names of the built-in sector presets."""
+    from importlib import resources
+
+    return sorted(
+        entry.name[:-5] for entry in resources.files("tabayyan.presets").iterdir()
+        if entry.name.endswith(".json")
+    )
+
+
+def preset_dict(name: str) -> dict:
+    """The raw preset document (rules and defaults, no destinations)."""
+    from importlib import resources
+
+    if name not in preset_names():
+        raise PolicyError(f"unknown preset {name!r}; available: {preset_names()}")
+    text = resources.files("tabayyan.presets").joinpath(f"{name}.json").read_text(encoding="utf-8")
+    return json.loads(text)
 
 
 # --- parsing helpers -------------------------------------------------------

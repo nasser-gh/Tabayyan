@@ -1,0 +1,52 @@
+{
+  "name": "preset-health",
+  "version": "1",
+  "description": "Starting point for a healthcare provider or health-sector entity. Health data never leaves the home jurisdiction and is not accepted back in a reply from outside it. Other personal data may leave only redacted and only to a destination with a recorded transfer basis.",
+  "home": "SA",
+  "trust_sa_tld": false,
+  "unknown_destination": "block",
+  "default_action": "redact",
+  "response_action": "redact",
+  "rules": [
+    {
+      "name": "health-data-stays-home",
+      "when": {
+        "location": "outside",
+        "categories": [
+          "sensitive_health"
+        ]
+      },
+      "action": "block"
+    },
+    {
+      "name": "no-health-data-in-replies-from-outside",
+      "when": {
+        "direction": "response",
+        "location": "outside",
+        "categories": [
+          "sensitive_health"
+        ]
+      },
+      "action": "block"
+    },
+    {
+      "name": "personal-data-outside-needs-transfer-basis",
+      "when": {
+        "location": "outside",
+        "personal_data": true,
+        "has_transfer_basis": false
+      },
+      "action": "block"
+    },
+    {
+      "name": "no-destination-no-health-data",
+      "when": {
+        "location": "unspecified",
+        "categories": [
+          "sensitive_health"
+        ]
+      },
+      "action": "block"
+    }
+  ]
+}

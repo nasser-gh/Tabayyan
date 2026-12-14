@@ -46,6 +46,42 @@ home.
   own determination, recorded as free text so the audit shows which basis was
   relied on. Nothing here is legal advice.
 
+## Presets
+
+Five starting points ship with the library. A preset is a set of rules and
+defaults. It declares no endpoints, because only you know where yours are
+hosted.
+
+| Preset | In short |
+|---|---|
+| `baseline` | Redact personal data everywhere. Health data and anything Secret or above stay in the home jurisdiction. |
+| `strict` | In-Kingdom only. No personal data to any outside or undeclared endpoint, and none without a stated destination. |
+| `government` | Undeclared endpoints refused. National identifiers and anything Confidential or above stay home. |
+| `health` | Health data never leaves and is not accepted back in a reply from outside. Other personal data leaves only redacted, to a destination with a recorded transfer basis. |
+| `financial` | Card numbers never leave and are blocked in replies. Financial and identity data leave only redacted, to a destination with a recorded transfer basis. |
+
+```python
+policy = ResidencyPolicy.from_preset("health", destinations=[
+    {"name": "in-kingdom-llm", "hosts": ["llm.example.sa"], "jurisdiction": "SA"},
+    {"name": "cloud-llm", "hosts": ["contoso.openai.azure.com"], "jurisdiction": "SE",
+     "transfer_basis": "Transfer risk assessment TA-2026-003"},
+])
+```
+
+```bash
+tabayyan policy --list-presets
+tabayyan policy --preset health                 # show its rules
+tabayyan policy --preset health --init > residency-policy.json   # starter file to edit
+```
+
+No preset ever forwards detected data in the clear, and each one is covered by
+a table of expected outcomes in the test suite.
+
+**A preset is a starting point to review, not a statement of what any
+regulation requires.** It encodes a cautious default for the kind of data a
+sector handles. Your own classification matrix, contracts and regulator's
+requirements decide the final rules; copy the starter file and edit it.
+
 ## The policy file
 
 A complete example ships in
@@ -81,6 +117,7 @@ A complete example ships in
 | Key | Default | Meaning |
 |---|---|---|
 | `name`, `version` | none | Labels for your own change control. |
+| `description` | none | Free text. |
 | `home` | `"SA"` | Home jurisdiction (two-letter country code). A destination is *inside* when its jurisdiction equals `home`. |
 | `destinations` | `[]` | The endpoints you have declared. |
 | `rules` | `[]` | Ordered rules. **First match wins.** |

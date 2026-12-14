@@ -1,0 +1,36 @@
+{
+  "name": "preset-strict",
+  "version": "1",
+  "description": "In-Kingdom only. No personal data may be addressed to an endpoint outside the home jurisdiction or to an endpoint that has not been declared. Inside, personal data is still redacted.",
+  "home": "SA",
+  "trust_sa_tld": false,
+  "unknown_destination": "block",
+  "default_action": "redact",
+  "response_action": "redact",
+  "rules": [
+    {
+      "name": "no-personal-data-outside",
+      "when": {
+        "location": "outside",
+        "personal_data": true
+      },
+      "action": "block"
+    },
+    {
+      "name": "secret-and-above-stays-home",
+      "when": {
+        "location": "outside",
+        "min_classification": "secret"
+      },
+      "action": "block"
+    },
+    {
+      "name": "no-destination-no-personal-data",
+      "when": {
+        "location": "unspecified",
+        "personal_data": true
+      },
+      "action": "block"
+    }
+  ]
+}

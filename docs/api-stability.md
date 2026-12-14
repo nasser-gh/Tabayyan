@@ -79,7 +79,8 @@ note) without waiting for a MAJOR bump:
   parameter of `Guard.wrap`, the optional adapter method
   `transform_response`, and the `direction` field on `AuditRecord`;
 - the chained audit log: `AuditLog(chain=..., chain_key=...)`, `AuditLog.head`,
-  `tabayyan.audit_chain`, the `chain_*` record fields and `tabayyan verify`.
+  `tabayyan.audit_chain`, the `chain_*` record fields and `tabayyan verify`;
+- the built-in policy presets: their names and rules may be revised.
 
 ### Internal — no stability guarantee
 

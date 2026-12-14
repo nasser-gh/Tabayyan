@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Policy presets (experimental):** five built-in starting points,
+  `baseline`, `strict`, `government`, `health` and `financial`, loaded with
+  `ResidencyPolicy.from_preset(name, destinations=[...])`. `tabayyan policy
+  --list-presets`, `--preset NAME` and `--preset NAME --init` list them, show
+  their rules and print a starter file. Presets declare no endpoints and never
+  forward detected data in the clear. Policies also accept an optional
+  `description`. Fingerprints of existing policies are unchanged.
 - **Tamper-evident audit (experimental):** `AuditLog(chain=True)` writes a
   hash chain: each record carries a sequence number and the hash of the one
   before it. `tabayyan verify audit.jsonl` (or `tabayyan.audit_chain.verify`)

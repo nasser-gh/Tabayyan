@@ -1,0 +1,38 @@
+{
+  "name": "preset-government",
+  "version": "1",
+  "description": "Starting point for a government entity. Undeclared endpoints are refused. National identifiers and anything classified Confidential or above do not leave the home jurisdiction; replies are redacted.",
+  "home": "SA",
+  "trust_sa_tld": false,
+  "unknown_destination": "block",
+  "default_action": "redact",
+  "response_action": "redact",
+  "rules": [
+    {
+      "name": "national-identifiers-stay-home",
+      "when": {
+        "location": "outside",
+        "categories": [
+          "national_identifier"
+        ]
+      },
+      "action": "block"
+    },
+    {
+      "name": "confidential-and-above-stays-home",
+      "when": {
+        "location": "outside",
+        "min_classification": "confidential"
+      },
+      "action": "block"
+    },
+    {
+      "name": "no-destination-no-personal-data",
+      "when": {
+        "location": "unspecified",
+        "personal_data": true
+      },
+      "action": "block"
+    }
+  ]
+}

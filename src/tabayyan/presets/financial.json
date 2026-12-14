@@ -1,0 +1,54 @@
+{
+  "name": "preset-financial",
+  "version": "1",
+  "description": "Starting point for a financial institution. Card numbers are never sent outside the home jurisdiction, even redacted alongside other content. Financial and identity data may leave only redacted and only to a destination with a recorded transfer basis.",
+  "home": "SA",
+  "trust_sa_tld": false,
+  "unknown_destination": "block",
+  "default_action": "redact",
+  "response_action": "redact",
+  "rules": [
+    {
+      "name": "card-numbers-stay-home",
+      "when": {
+        "location": "outside",
+        "entities": [
+          "credit_card"
+        ]
+      },
+      "action": "block"
+    },
+    {
+      "name": "no-card-numbers-in-replies",
+      "when": {
+        "direction": "response",
+        "entities": [
+          "credit_card"
+        ]
+      },
+      "action": "block"
+    },
+    {
+      "name": "financial-data-outside-needs-transfer-basis",
+      "when": {
+        "location": "outside",
+        "categories": [
+          "financial",
+          "national_identifier"
+        ],
+        "has_transfer_basis": false
+      },
+      "action": "block"
+    },
+    {
+      "name": "health-data-stays-home",
+      "when": {
+        "location": "outside",
+        "categories": [
+          "sensitive_health"
+        ]
+      },
+      "action": "block"
+    }
+  ]
+}
