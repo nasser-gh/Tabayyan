@@ -20,6 +20,7 @@ class Category(str, Enum):
     ORGANISATION = "organisation"
     THREAT = "threat"
     PERSON = "person"
+    CREDENTIAL = "credential"
 
 
 class EntityType(str, Enum):
@@ -40,6 +41,7 @@ class EntityType(str, Enum):
     IP_ADDRESS = "ip_address"
     SUSPICIOUS_DOMAIN = "suspicious_domain"
     ARABIC_NAME = "arabic_name"
+    CREDENTIAL = "credential"
     CUSTOM = "custom"
 
 

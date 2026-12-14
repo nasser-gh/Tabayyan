@@ -157,6 +157,48 @@ The mapping is a practical default — override `tabayyan.ndmo.CATEGORY_CLASSIFI
 to match your own data-classification matrix. Use it directly without the
 middleware via `tabayyan.classify(matches)` / `classification_summary(matches)`.
 
+## Tamper-evident audit
+
+An audit trail is only evidence if you can show nobody edited it. Turn on
+`chain` and each record carries a sequence number and the hash of the record
+before it:
+
+```python
+log = AuditLog(path="audit.jsonl", chain=True)
+guard = Guard(audit=log)
+...
+log.head    # hash of the last record written
+```
+
+```bash
+tabayyan verify audit.jsonl
+# OK  1284 records, chain intact
+# head 9f2c…
+```
+
+An edited, removed, inserted or reordered record breaks the chain, and
+`verify` names the line. Exit code `0` intact, `1` tampered, `2` unreadable.
+
+What it proves, and what it does not:
+
+- **Without a key** it is a plain hash chain. It catches accidental damage
+  and casual edits, but someone who can write the file can recompute the
+  chain after editing it.
+- **With a key** (`AuditLog(..., chain_key=key)`, verified with
+  `tabayyan verify audit.jsonl --key-env VAR`) the chain is an HMAC. Keep the
+  key away from the log and the chain cannot be rebuilt by whoever edits the
+  file.
+- **Truncation is invisible to the file itself.** Removing records from the
+  end leaves a shorter chain that still verifies. Store `log.head` somewhere
+  the log writer cannot reach (your SIEM, a ticket, write-once storage) and
+  check against it: `tabayyan verify audit.jsonl --expect-head <hash>`.
+
+A chained log continues an existing chained file, and refuses to append to an
+unchained one. On POSIX several processes can share one chained file.
+
+This is integrity evidence for the file. It does not replace forwarding audit
+events to a system administered separately from the application.
+
 ## Audit privacy
 
 Raw values are **not** written to the audit by default (`record_values=False`).

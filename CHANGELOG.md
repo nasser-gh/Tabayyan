@@ -1,6 +1,32 @@
 # Changelog
 
 ## Unreleased
+- **Credential detection:** a new default detector for API keys, tokens,
+  private keys and passwords, reported as entity type `credential` in the new
+  category `credential` (classified Confidential, not personal data).
+  Recognisable formats (AWS, GitHub, GitLab, Slack, Google, Stripe, `sk-…`
+  keys, JWTs, PEM private-key blocks, `Authorization: Bearer`, passwords in a
+  URL) are MEDIUM; labelled assignments such as `password = …` and
+  `كلمة المرور: …` are LOW and skip prose, placeholders and code references.
+  The redacted text names the kind (`[GITHUB_TOKEN]`). Unlabelled random
+  strings are deliberately not detected. **Behaviour change:** text that
+  contains a credential is now redacted by default; disable with
+  `"disable": ["secret"]`. Also: `scheme://user:password@host` is no longer
+  read as an email address.
+- **Policy presets (experimental):** five built-in starting points,
+  `baseline`, `strict`, `government`, `health` and `financial`, loaded with
+  `ResidencyPolicy.from_preset(name, destinations=[...])`. `tabayyan policy
+  --list-presets`, `--preset NAME` and `--preset NAME --init` list them, show
+  their rules and print a starter file. Presets declare no endpoints and never
+  forward detected data in the clear. Policies also accept an optional
+  `description`. Fingerprints of existing policies are unchanged.
+- **Tamper-evident audit (experimental):** `AuditLog(chain=True)` writes a
+  hash chain: each record carries a sequence number and the hash of the one
+  before it. `tabayyan verify audit.jsonl` (or `tabayyan.audit_chain.verify`)
+  reports the first edited, removed, inserted or reordered record. With
+  `chain_key=` the chain is an HMAC that cannot be recomputed without the
+  key. `AuditLog.head` and `--expect-head` make truncation detectable against
+  a hash stored elsewhere. Unchained logs are unchanged.
 
 ## 0.12.1
 Detection fixes and a new benchmark. No API changes.

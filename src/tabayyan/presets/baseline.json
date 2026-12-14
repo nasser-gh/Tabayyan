@@ -1,0 +1,30 @@
+{
+  "name": "preset-baseline",
+  "version": "1",
+  "description": "General starting point for any organisation. Personal data is redacted before it reaches any endpoint; health data and anything classified Secret or above does not leave the home jurisdiction.",
+  "home": "SA",
+  "trust_sa_tld": false,
+  "unknown_destination": "outside",
+  "default_action": "redact",
+  "response_action": "redact",
+  "rules": [
+    {
+      "name": "health-data-stays-home",
+      "when": {
+        "location": "outside",
+        "categories": [
+          "sensitive_health"
+        ]
+      },
+      "action": "block"
+    },
+    {
+      "name": "secret-and-above-stays-home",
+      "when": {
+        "location": "outside",
+        "min_classification": "secret"
+      },
+      "action": "block"
+    }
+  ]
+}

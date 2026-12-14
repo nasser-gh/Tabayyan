@@ -17,6 +17,8 @@
 | Unified establishment number (700) | format + keyword context | LOW |
 | Medical Record Number | keyword context (health category) | LOW |
 | Arabic personal name | heuristic, context-gated | LOW |
+| Credential: API key, token, private key, URL password | recognisable format | MEDIUM |
+| Credential: labelled `password = …` / `كلمة المرور: …` | label + separator | LOW |
 | Lookalike / homoglyph domain | skeleton + edit distance (opt-in) | HIGH/MEDIUM |
 
 HIGH is reserved for checksum-backed types. LOW types need contextual
@@ -47,3 +49,62 @@ Limits, stated plainly:
 - The match `value` is the compact form (separators removed); the span covers
   the text as written.
 
+## Credentials
+
+Pasting a config file, a stack trace or a snippet into a prompt is the usual
+way a key reaches an LLM provider. Credentials are detected by default, as
+entity type `credential` in category `credential`. They are not personal data,
+so they never count as a cross-border transfer of personal data, but they are
+classified Confidential and redacted like everything else.
+
+**Recognisable formats (MEDIUM).** The match `label` names the kind, and it is
+what appears in the redacted text (`[GITHUB_TOKEN]`):
+
+| Label | Shape |
+|---|---|
+| `private_key` | a PEM `-----BEGIN … PRIVATE KEY-----` block, redacted whole |
+| `aws_access_key_id` | `AKIA…` / `ASIA…` + 16 |
+| `github_token` | `ghp_…`, `gho_…`, `ghu_…`, `ghs_…`, `ghr_…`, `github_pat_…` |
+| `gitlab_token` | `glpat-…` |
+| `slack_token` | `xoxb-…`, `xoxp-…` and siblings |
+| `google_api_key` | `AIza…` + 35 |
+| `stripe_key` | `sk_live_…`, `sk_test_…`, `rk_live_…` |
+| `api_key` | `sk-…` (OpenAI, Anthropic and others) |
+| `jwt` | three base64url segments starting `eyJ` |
+| `bearer_token` | the token after `Authorization: Bearer` |
+| `url_password` | the password in `scheme://user:password@host` |
+
+**Labelled assignments (LOW).** `password`, `passwd`, `pwd`, `passphrase`,
+`secret`, `token`, `apikey`, `*_key` (api, secret, access, private, auth,
+signing, encryption), `credentials`, and in Arabic `كلمة المرور`, `كلمة السر`,
+`الرقم السري`, `الرمز السري`, followed by `:` or `=` and a value. The label
+alone is not enough. The value must contain a digit or a symbol, or be a
+quoted mixed-case string, so that these are skipped:
+
+- prose: `Password: must be at least 8 characters`
+- placeholders: `********`, `<your-password>`, `${API_KEY}`, `changeme`, `null`
+- code: `password: SecretStr`, `token = request.auth.token`, `os.environ["KEY"]`
+- words that contain a keyword: `max_tokens: 4096`, `secretary: Layla`
+
+Limits, stated plainly:
+
+- **An unlabelled random string is not detected.** Without a prefix or a label
+  nothing separates a secret from a hash, a UUID or a session id, and guessing
+  by entropy flags far more ordinary text than it catches.
+- **Formats are a fixed list.** A provider whose keys have no distinctive
+  prefix is caught only when labelled. Add your own with a
+  [custom detector](config.md).
+- **A labelled password made only of letters is missed** unless quoted in
+  mixed case (`password: sunshine` is not flagged).
+- Nothing is checked against the issuer. A string with the right shape is
+  redacted whether or not it is a live key.
+
+A check on real text rather than synthetic: run over 24 MB of Python source
+and documentation (this project, plus the OpenAI and Anthropic SDKs and their
+dependencies), the detector flagged 24 spans. Twenty were the password in
+example URLs such as `https://user:pass@host`, three were example passwords in
+documentation, and one was a false positive (a grammar rule, `token = 1*tchar`).
+That is one sample of code-heavy text, not a general precision figure.
+
+To turn the detector off: `"disable": ["secret"]` in the [config](config.md),
+or `--exclude credential` on the CLI.

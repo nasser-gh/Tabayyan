@@ -6,6 +6,7 @@ Commands:
   tabayyan domains [paths...]  detect lookalike / homoglyph domains
   tabayyan policy  FILE        validate a residency policy, explain a destination
   tabayyan report  AUDIT.jsonl summarise an audit trail as an evidence report
+  tabayyan verify  AUDIT.jsonl check a hash-chained audit trail for tampering
 
 Reads stdin when no path is given or path is '-'. Supports batch over
 files and directories.
@@ -209,15 +210,40 @@ def _cmd_domains(args) -> int:
 
 
 def _cmd_policy(args: argparse.Namespace) -> int:
-    from .policy import PolicyError, ResidencyPolicy
+    from .policy import PolicyError, ResidencyPolicy, preset_dict, preset_names
 
+    if args.list_presets:
+        for name in preset_names():
+            print(f"{name}\t{preset_dict(name)['description']}")
+        return 0
+    if bool(args.file) == bool(args.preset):
+        print("tabayyan: give a policy FILE or --preset NAME (not both)", file=sys.stderr)
+        return 2
     try:
-        policy = ResidencyPolicy.from_file(args.file)
+        if args.preset and args.init:
+            # A starter file: the preset's rules plus placeholder destinations
+            # to replace with your own endpoints.
+            starter = preset_dict(args.preset)
+            rules = starter.pop("rules")
+            starter["destinations"] = [
+                {"name": "in-kingdom-llm", "hosts": ["llm.example.sa"], "jurisdiction": "SA",
+                 "evidence": "REPLACE: contract clause or hosting attestation"},
+                {"name": "cloud-llm", "hosts": ["REPLACE.example.com"], "jurisdiction": "XX",
+                 "transfer_basis": "REPLACE: your recorded transfer basis"},
+            ]
+            starter["rules"] = rules
+            json.dump(starter, sys.stdout, ensure_ascii=False, indent=2)
+            sys.stdout.write("\n")
+            return 0
+        if args.preset:
+            policy = ResidencyPolicy.from_preset(args.preset)
+        else:
+            policy = ResidencyPolicy.from_file(args.file)
     except OSError as exc:
         _input_error(args.file, exc)
         return 2
     except PolicyError as exc:
-        print(f"tabayyan: invalid policy '{args.file}': {exc}", file=sys.stderr)
+        print(f"tabayyan: invalid policy '{args.file or args.preset}': {exc}", file=sys.stderr)
         return 2
 
     resolutions = []
@@ -243,6 +269,8 @@ def _cmd_policy(args: argparse.Namespace) -> int:
 
     label = " ".join(x for x in (policy.name, policy.version) if x) or "(unnamed)"
     print(f"policy {label}  id={policy.policy_id}  valid")
+    if policy.description:
+        print(policy.description)
     print(f"home={policy.home}  default_action={policy.default_action}  "
           f"response_action={policy.response_action}  "
           f"unknown_destination={policy.unknown_destination}  trust_sa_tld={policy.trust_sa_tld}")
@@ -281,6 +309,36 @@ def _cmd_report(args: argparse.Namespace) -> int:
     else:
         sys.stdout.write(render_markdown(summary))
     return 0
+
+
+def _cmd_verify(args: argparse.Namespace) -> int:
+    import os
+
+    from .audit_chain import verify
+
+    key = None
+    if args.key_env:
+        key = os.environ.get(args.key_env)
+        if not key:
+            print(f"tabayyan: environment variable {args.key_env} is not set", file=sys.stderr)
+            return 2
+    try:
+        result = verify(args.file, key=key, expect_head=args.expect_head)
+    except OSError as exc:
+        _input_error(args.file, exc)
+        return 2
+    if args.json:
+        json.dump({"ok": result.ok, "records": result.records, "head": result.head,
+                   "line": result.line, "error": result.error}, sys.stdout, indent=2)
+        sys.stdout.write("\n")
+    elif result.ok:
+        print(f"OK  {result.records} records, chain intact")
+        print(f"head {result.head}")
+    else:
+        where = f"line {result.line}: " if result.line else ""
+        print(f"FAILED  {where}{result.error}")
+        print(f"{result.records} records verified before the failure")
+    return 0 if result.ok else 1
 
 
 def _add_common_filters(p: argparse.ArgumentParser) -> None:
@@ -325,7 +383,11 @@ def build_parser() -> argparse.ArgumentParser:
     pd.set_defaults(func=_cmd_domains)
 
     pp = sub.add_parser("policy", help="validate a residency policy file")
-    pp.add_argument("file", help="residency policy JSON file")
+    pp.add_argument("file", nargs="?", help="residency policy JSON file")
+    pp.add_argument("--preset", metavar="NAME", help="show a built-in sector preset instead of a file")
+    pp.add_argument("--init", action="store_true",
+                    help="with --preset: print a starter policy file to edit")
+    pp.add_argument("--list-presets", action="store_true", help="list the built-in presets")
     pp.add_argument("--destination", "-d", action="append", metavar="URL",
                     help="show how this URL or host resolves (repeatable)")
     pp.add_argument("--json", action="store_true", help="emit JSON")
@@ -335,6 +397,15 @@ def build_parser() -> argparse.ArgumentParser:
     prp.add_argument("file", help="audit JSONL file written by AuditLog")
     prp.add_argument("--json", action="store_true", help="emit JSON instead of Markdown")
     prp.set_defaults(func=_cmd_report)
+
+    pv = sub.add_parser("verify", help="check a hash-chained audit trail for tampering")
+    pv.add_argument("file", help="audit JSONL file written by AuditLog(chain=True)")
+    pv.add_argument("--key-env", metavar="VAR",
+                    help="name of the environment variable holding the HMAC chain key")
+    pv.add_argument("--expect-head", metavar="HASH",
+                    help="head hash recorded elsewhere; detects records removed from the end")
+    pv.add_argument("--json", action="store_true", help="emit JSON")
+    pv.set_defaults(func=_cmd_verify)
     return parser
 
 
