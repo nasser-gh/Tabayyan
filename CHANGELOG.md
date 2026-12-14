@@ -1,6 +1,27 @@
 # Changelog
 
 ## Unreleased
+- **Saudi name lexicon:** the Arabic name detector now also recognises names
+  from a built-in list of common Saudi given and family names, without needing
+  a title, a label or a particle. On the realistic benchmark Arabic-name
+  coverage goes from 57.5% to 84.1% (97.6% for names in the list, 53.7% for
+  names outside it, which the benchmark now reports separately), and coverage
+  of supported types from 87.0% to 92.7%. False positives are unchanged at
+  9.0 per 1,000 documents. Words that are both names and ordinary words
+  ("عمر", "سارة", "الشهري") count only next to other evidence, and nothing is
+  reported after an organisation, place or royal-title word. Matches stay
+  LOW confidence. **Behaviour change:** more text is redacted as
+  `arabic_name` than before. Known gap: when only the family name is in the
+  list, the given name beside it stays visible. Rules, limits and a
+  hand-labelled check on real newswire are in `docs/detectors.md`.
+- **Fix, affects 0.12.1 and earlier:** name titles and labels matched inside
+  longer words and redacted the words after them. "السيدات والسادة الكرام",
+  "الدكتوراه في الهندسة" and "إسماعيل اتصل" each lost ordinary text. Titles
+  and labels now match whole words only.
+- **Fix:** a name found through a title, label or particle no longer takes in
+  a following verb or conjoined word ("خالد أبو إسماعيل اتصل",
+  "باسم ماجد والآيبان"), or a non-name word in front of an "عبد..." name
+  ("تحويل عبدالله الغشام").
 
 ## 0.13.0
 Three additions. One changes default behaviour: credentials are now detected

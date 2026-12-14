@@ -10,14 +10,14 @@ quoting a number.
 
 |  | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 87.0% | 41.1% |
-| Supported types: partially exposed | 0.0% | 0.0% |
-| Supported types: missed | 13.0% | 58.9% |
-| All types incl. unsupported: fully protected | 76.3% | 36.0% |
+| Supported types: values fully protected | 92.7% | 41.1% |
+| Supported types: partially exposed | 0.6% | 0.0% |
+| Supported types: missed | 6.7% | 58.9% |
+| All types incl. unsupported: fully protected | 81.2% | 36.0% |
 | False positives per 1,000 documents | 9.0 | 37.0 |
 | Documents with at least one false positive | 0.9% | 3.7% |
 | Precision (detections that hit a real value) | 99.4% | 94.6% |
-| Detections that also swallow surrounding text | 2.1% | 0.0% |
+| Detections that also swallow surrounding text | 0.3% | 0.0% |
 
 *Supported types* are the ones Tabayyan claims to detect. *All types* adds
 English names and dates of birth, which it does not detect at all. IP
@@ -39,7 +39,7 @@ purpose, though they are a network identifier rather than personal data.
 | cr | 222 | 222 | 0 | 0 | 100.0% | 91.9% |
 | mrn | 392 | 319 | 0 | 73 | 81.4% | 81.4% |
 | ip | 55 | 55 | 0 | 0 | 100.0% | 100.0% |
-| name_ar | 1336 | 768 | 0 | 568 | 57.5% | 57.5% |
+| name_ar | 1336 | 1124 | 41 | 171 | 84.1% | 84.1% |
 | name_en *(unsupported)* | 556 | 0 | 0 | 556 | 0.0% | n/a |
 | dob *(unsupported)* | 335 | 0 | 0 | 335 | 0.0% | n/a |
 
@@ -103,9 +103,9 @@ caught.
 | mrn | رقم الملف الطبي (arabic digits) | 30 | 100.0% | 0 | 0 |
 | mrn | رقم الملف الطبي 483920 | 84 | 100.0% | 0 | 0 |
 | ip | private IPv4 | 55 | 100.0% | 0 | 0 |
-| name_ar | given + family | 473 | 30.2% | 0 | 330 |
-| name_ar | given only | 108 | 30.6% | 0 | 75 |
-| name_ar | given given family | 272 | 40.1% | 0 | 163 |
+| name_ar | given only | 108 | 63.9% | 0 | 39 |
+| name_ar | given + family | 473 | 76.3% | 25 | 87 |
+| name_ar | given given family | 272 | 77.6% | 16 | 45 |
 | name_ar | given bin given family | 249 | 100.0% | 0 | 0 |
 | name_ar | given bint given family | 160 | 100.0% | 0 | 0 |
 | name_ar | kunya (أبو/أم) | 74 | 100.0% | 0 | 0 |
@@ -141,8 +141,8 @@ caught.
 | cr | labeled | 222 | 100.0% |
 | mrn | labeled | 392 | 81.4% |
 | ip | labeled | 55 | 100.0% |
-| name_ar | bare | 501 | 39.9% |
-| name_ar | labeled | 835 | 68.0% |
+| name_ar | bare | 501 | 77.4% |
+| name_ar | labeled | 835 | 88.1% |
 | name_en | bare | 222 | 0.0% |
 | name_en | labeled | 334 | 0.0% |
 | dob | labeled | 335 | 0.0% |
@@ -156,34 +156,34 @@ first row and the last, depending on how common the names in it are.
 
 | Names drawn from | Values | Protected % | Partial | Missed |
 |---|---:|---:|---:|---:|
-| common names only | 826 | 60.2% | 0 | 329 |
-| one common part, one held-out part | 253 | 54.9% | 0 | 114 |
-| held-out names only | 257 | 51.4% | 0 | 125 |
+| common names only | 826 | 97.6% | 0 | 20 |
+| one common part, one held-out part | 253 | 71.1% | 41 | 32 |
+| held-out names only | 257 | 53.7% | 0 | 119 |
 
 ## By genre (Tabayyan, all types)
 
 | Genre | Values | Protected % |
 |---|---:|---:|
-| bank_ar | 224 | 69.6% |
+| bank_ar | 224 | 88.8% |
 | bank_en | 110 | 100.0% |
-| chat_ar | 1232 | 79.2% |
+| chat_ar | 1232 | 85.6% |
 | chat_en | 224 | 72.3% |
-| chat_mixed | 168 | 74.4% |
-| clinical_ar | 672 | 80.4% |
+| chat_mixed | 168 | 90.5% |
+| clinical_ar | 672 | 82.9% |
 | clinical_en | 392 | 50.3% |
 | clinical_mixed | 224 | 94.2% |
-| csv | 385 | 64.2% |
-| email_ar | 728 | 80.9% |
+| csv | 385 | 74.8% |
+| email_ar | 728 | 88.5% |
 | email_en | 728 | 67.7% |
-| hr_ar | 605 | 79.3% |
+| hr_ar | 605 | 83.5% |
 | hr_en | 165 | 64.8% |
 | invoice_ar | 110 | 100.0% |
 | invoice_en | 165 | 100.0% |
-| json | 330 | 69.4% |
+| json | 330 | 76.1% |
 | log | 275 | 95.6% |
-| ticket_ar | 165 | 76.4% |
+| ticket_ar | 165 | 90.3% |
 | ticket_en | 220 | 74.1% |
-| ticket_mixed | 110 | 63.6% |
+| ticket_mixed | 110 | 86.4% |
 
 ## False positives
 
@@ -210,7 +210,7 @@ past it. The value is protected, but ordinary words are redacted with it.
 
 | Flagged as | Count | Example (whole detected span) |
 |---|---:|---|
-| arabic_name | 116 | `عمر فلمبان والآيبان` |
+| arabic_name | 18 | `المستفيد أبو مشعل` |
 
 ## Examples of what is missed
 
@@ -227,8 +227,10 @@ Synthetic values, shown so the gaps are concrete.
 | mrn | ملف المريض رقم 483920 | missed | `العنزي ⏎ ملف المريض رقم 028837 ⏎ جوال المراف` |
 | mrn | File No. 483920 (no 'medical') | missed | `ki Al-Anazi, File No. 488102, DOB 12/04/` |
 | name_ar | given + family | missed | `جوال ثامر العثيم هو 05455681` |
-| name_ar | given given family | missed | `Customer: خالد هاني الصبان / 059875921` |
-| name_ar | given only | missed | `175442,246915 ⏎ 0146133,لطيفة,0595147865,` |
+| name_ar | given only | missed | `بيانات الموظف ⏎ الاسم: ضاوي ⏎ رقم الهوية:` |
+| name_ar | given given family | partial | `{"name": "عقاب سفر العمري", "national` |
+| name_ar | given given family | missed | `التذكرة #92311 ⏎ العميل عقاب عوض الفوزان يشتكي من تأ` |
+| name_ar | given + family | partial | `شعار نقل كفالة للعامل عطية العسيري رقم الإقامة` |
 | name_en | Given Family | missed | `Khalid Al-Anazi will pick i` |
 | name_en | Given Given Family | missed | `Employee: Fahad Majed Al-Subaie ⏎ National ID` |
 | name_en | Given bin Given Family | missed | `Patient Naif bin Omar Almalki, Medical Re` |
