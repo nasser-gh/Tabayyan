@@ -1,6 +1,6 @@
 # Realistic-phrasing benchmark
 
-tabayyan 0.13.0, seed=2026, 4000 synthetic documents from 72 templates in 21 genres, 7232 target values. Regenerate with `python benchmarks/realistic.py --write`.
+tabayyan 0.14.0, seed=2026, 4000 synthetic documents from 72 templates in 21 genres, 7232 target values. Regenerate with `python benchmarks/realistic.py --write`.
 
 Every value is fabricated. This measures behaviour on **synthetic text with
 realistic phrasing**, not on real traffic. Read [Limits](#limits) before
