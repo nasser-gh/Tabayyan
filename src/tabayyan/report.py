@@ -52,6 +52,7 @@ def summarize(records: Iterable[dict]) -> dict:
     destinations: dict = {}
     personal = health = cross_border = cross_border_blocked = unknown_destination = 0
     cross_border_unredacted = 0
+    responses = responses_personal = 0
     first = last = None
 
     for rec in records:
@@ -67,6 +68,9 @@ def summarize(records: Iterable[dict]) -> dict:
         is_personal = bool(rec.get("personal_data_present"))
         is_cross = bool(rec.get("cross_border_transfer"))
         blocked = bool(rec.get("blocked"))
+        is_response = rec.get("direction") == "response"
+        responses += is_response
+        responses_personal += is_response and is_personal
         personal += is_personal
         health += bool(rec.get("health_data_present"))
         cross_border += is_cross
@@ -112,6 +116,8 @@ def summarize(records: Iterable[dict]) -> dict:
         "cross_border_blocked": cross_border_blocked,
         "cross_border_unredacted": cross_border_unredacted,
         "unknown_destination_records": unknown_destination,
+        "response_records": responses,
+        "response_personal_data_records": responses_personal,
         "highest_classification": dict(sorted(classifications.items())),
         "categories": dict(sorted(categories.items())),
         "entities": dict(sorted(entities.items())),
@@ -159,6 +165,8 @@ def render_markdown(summary: dict) -> str:
             ["of which blocked", s["cross_border_blocked"]],
             ["of which sent unredacted (action allow)", s["cross_border_unredacted"]],
             ["Sent to an undeclared destination", s["unknown_destination_records"]],
+            ["Model replies checked", s["response_records"]],
+            ["of which contained personal data", s["response_personal_data_records"]],
         ]),
         "",
         "## Destinations",

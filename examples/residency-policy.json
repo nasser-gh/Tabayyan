@@ -5,6 +5,7 @@
   "trust_sa_tld": false,
   "unknown_destination": "block",
   "default_action": "redact",
+  "response_action": "redact",
   "destinations": [
     {
       "name": "in-kingdom-llm",
@@ -45,6 +46,11 @@
       "name": "in-kingdom-may-receive-clear-text",
       "when": {"destinations": ["in-kingdom-llm"]},
       "action": "allow"
+    },
+    {
+      "name": "no-health-data-in-replies-from-outside",
+      "when": {"direction": "response", "location": "outside", "categories": ["sensitive_health"]},
+      "action": "block"
     }
   ]
 }

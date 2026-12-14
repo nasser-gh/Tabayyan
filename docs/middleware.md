@@ -91,6 +91,55 @@ For zero magic, the fully provider-agnostic building block is
 > `guard_openai()` is **deprecated** in favour of `wrap(client, provider="openai")`;
 > it still works (and emits a `DeprecationWarning`).
 
+## Protecting the reply
+
+Redacting the request is half the job. A model can return personal data the
+request never contained: from a tool result, from documents retrieved into the
+context, or from its own output. Turn on `guard_response` to scan the reply
+with the same detectors before it reaches the user.
+
+```python
+gpt = guard.wrap(OpenAI(...), destination="https://contoso.openai.azure.com",
+                 guard_response=True)
+resp = gpt.create(model="gpt-4o", messages=[...])
+resp.choices[0].message.content   # personal data in the reply is redacted
+```
+
+Or call it yourself on any text that came back:
+
+```python
+pr = guard.protect_response(reply_text, destination="https://contoso.openai.azure.com")
+pr.text              # redacted
+pr.audit.direction   # "response"
+```
+
+How a reply differs from a request:
+
+- It is never flagged as a cross-border transfer, and `block_cross_border`
+  does not apply: the data is arriving, not leaving. `block_categories` does
+  apply.
+- In `TOKENIZE` mode, new findings in a reply are **masked**, not tokenized.
+  They were not in the request, so there is nothing to restore them to. With
+  `restore_response=True` the reply is checked first and tokens are restored
+  after, so the caller's own values come back and anything new stays masked.
+- A blocked reply raises `PermissionError`.
+
+Limits:
+
+- **Streaming is refused, not skipped.** `guard_response=True` with
+  `stream=True` raises `ValueError` before the client is called. A streamed
+  reply cannot be checked chunk by chunk, and passing it through unchecked
+  would look like protection without being it. Assemble the text and call
+  `protect_response()`.
+- Only reply **text** is checked. Tool-call arguments the model produces are
+  not, since they go to your own tools rather than to the user.
+- A custom adapter needs a `transform_response(resp, fn)` method; without one
+  `wrap(..., guard_response=True)` raises `TypeError` up front.
+
+With a [residency policy](residency-policy.md), rules apply to requests unless
+they name `"direction": "response"`, and `response_action` is the default for
+replies.
+
 ## NDMO data classification
 
 Every audit record carries `data_classification` — the highest NDMO sensitivity

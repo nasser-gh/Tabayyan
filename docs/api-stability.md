@@ -74,7 +74,10 @@ note) without waiting for a MAJOR bump:
 - the residency policy engine: the policy file schema, `tabayyan.policy`
   (`ResidencyPolicy`, `PolicyDecision`, …), `tabayyan.report`, the
   `Guard(policy=...)` parameter, the policy fields on `AuditRecord`, and the
-  `tabayyan policy` / `tabayyan report` commands.
+  `tabayyan policy` / `tabayyan report` commands;
+- reply protection: `Guard.protect_response()`, the `guard_response`
+  parameter of `Guard.wrap`, the optional adapter method
+  `transform_response`, and the `direction` field on `AuditRecord`.
 
 ### Internal — no stability guarantee
 

@@ -28,6 +28,7 @@ Schema (see docs/residency-policy.md for the full reference):
   "trust_sa_tld": false,
   "unknown_destination": "outside",
   "default_action": "redact",
+  "response_action": "redact",
   "destinations": [
     {"name": "in-kingdom-llm", "hosts": ["llm.example.sa"], "jurisdiction": "SA",
      "evidence": "Hosting attestation HA-2026-014"},
@@ -56,6 +57,7 @@ from .ndmo import _RANK, Classification, classify
 
 ACTIONS = ("allow", "redact", "block")
 LOCATIONS = ("inside", "outside", "unspecified")
+DIRECTIONS = ("request", "response")
 UNKNOWN_DESTINATION = ("outside", "block")
 
 # Categories that make a payload "personal data" for transfer purposes.
@@ -77,13 +79,14 @@ _CLASSIFICATIONS = {c.value: c for c in Classification}
 
 _TOP_KEYS = {
     "name", "version", "home", "trust_sa_tld", "unknown_destination",
-    "default_action", "destinations", "rules",
+    "default_action", "response_action", "destinations", "rules",
 }
 _DESTINATION_KEYS = {"name", "hosts", "jurisdiction", "transfer_basis", "evidence"}
 _RULE_KEYS = {"name", "when", "action"}
 _WHEN_KEYS = {
     "location", "categories", "entities", "min_classification", "personal_data",
     "has_transfer_basis", "known_destination", "destinations", "jurisdictions",
+    "direction",
 }
 
 
@@ -143,6 +146,9 @@ class Rule:
     known_destination: bool | None = None
     destinations: frozenset | None = None
     jurisdictions: frozenset | None = None
+    # Which way the text is travelling. None means requests only: a rule has
+    # to opt in before it is applied to what the model sends back.
+    direction: frozenset | None = None
 
 
 @dataclass(frozen=True)
@@ -168,6 +174,7 @@ class PolicyDecision:
     jurisdiction: str | None
     transfer_basis: str | None
     policy_id: str
+    direction: str = "request"
 
 
 class ResidencyPolicy:
@@ -179,6 +186,7 @@ class ResidencyPolicy:
         rules: Sequence[Rule] = (),
         home: str = "SA",
         default_action: str = "redact",
+        response_action: str = "redact",
         unknown_destination: str = "outside",
         trust_sa_tld: bool = False,
         name: str | None = None,
@@ -188,6 +196,7 @@ class ResidencyPolicy:
         self.rules = tuple(rules)
         self.home = home
         self.default_action = default_action
+        self.response_action = response_action
         self.unknown_destination = unknown_destination
         self.trust_sa_tld = trust_sa_tld
         self.name = name
@@ -218,6 +227,7 @@ class ResidencyPolicy:
             rules=rules,
             home=_as_str(data, "home", "policy", default="SA"),
             default_action=_as_str(data, "default_action", "policy", default="redact"),
+            response_action=_as_str(data, "response_action", "policy", default="redact"),
             unknown_destination=_as_str(data, "unknown_destination", "policy", default="outside"),
             trust_sa_tld=_as_bool(data, "trust_sa_tld", "policy", default=False),
             name=_as_str(data, "name", "policy", default=None),
@@ -233,6 +243,7 @@ class ResidencyPolicy:
             "trust_sa_tld": self.trust_sa_tld,
             "unknown_destination": self.unknown_destination,
             "default_action": self.default_action,
+            "response_action": self.response_action,
             "destinations": [
                 {"name": d.name, "hosts": list(d.hosts), "jurisdiction": d.jurisdiction,
                  "transfer_basis": d.transfer_basis, "evidence": d.evidence}
@@ -267,8 +278,17 @@ class ResidencyPolicy:
         # Undeclared host: fail closed, never assume it is at home.
         return Resolution(host=host, location="outside", known=False)
 
-    def evaluate(self, destination: str | None, matches: Sequence[Match] = ()) -> PolicyDecision:
-        """Decide what may happen to a payload with `matches` sent to `destination`."""
+    def evaluate(self, destination: str | None, matches: Sequence[Match] = (),
+                 direction: str = "request") -> PolicyDecision:
+        """Decide what may happen to a payload with `matches`.
+
+        `direction="request"` is text going to `destination`;
+        `direction="response"` is text that came back from it. Rules apply to
+        requests unless they name a `direction`; with no matching rule a
+        response gets `response_action`.
+        """
+        if direction not in DIRECTIONS:
+            raise ValueError(f"direction must be one of {list(DIRECTIONS)}, got {direction!r}")
         res = self.resolve(destination)
         dest = res.destination
 
@@ -280,9 +300,13 @@ class ResidencyPolicy:
                 jurisdiction=res.jurisdiction,
                 transfer_basis=dest.transfer_basis if dest else None,
                 policy_id=self.policy_id,
+                direction=direction,
             )
 
-        if res.host is not None and not res.known and self.unknown_destination == "block":
+        # Refusing an undeclared host is a decision about sending. A response
+        # already in hand is judged by the rules and response_action instead.
+        if (direction == "request" and res.host is not None and not res.known
+                and self.unknown_destination == "block"):
             return decision("block", UNKNOWN_DESTINATION_RULE)
 
         categories = {m.category for m in matches}
@@ -292,6 +316,8 @@ class ResidencyPolicy:
         has_basis = bool(dest and dest.transfer_basis)
 
         for rule in self.rules:
+            if direction not in (rule.direction or ("request",)):
+                continue
             if rule.location is not None and res.location not in rule.location:
                 continue
             if rule.categories is not None and not (rule.categories & categories):
@@ -313,7 +339,7 @@ class ResidencyPolicy:
             if rule.jurisdictions is not None and res.jurisdiction not in rule.jurisdictions:
                 continue
             return decision(rule.action, rule.name)
-        return decision(self.default_action, None)
+        return decision(self.response_action if direction == "response" else self.default_action, None)
 
     # --- internals ---------------------------------------------------------
     def _validate(self) -> None:
@@ -322,6 +348,10 @@ class ResidencyPolicy:
         if self.default_action not in ACTIONS:
             raise PolicyError(
                 f"policy.default_action must be one of {list(ACTIONS)}, got {self.default_action!r}"
+            )
+        if self.response_action not in ACTIONS:
+            raise PolicyError(
+                f"policy.response_action must be one of {list(ACTIONS)}, got {self.response_action!r}"
             )
         if self.unknown_destination not in UNKNOWN_DESTINATION:
             raise PolicyError(
@@ -494,6 +524,7 @@ def _parse_rule(data, index: int) -> Rule:
         known_destination=_as_bool(when, "known_destination", f"{where}.when"),
         destinations=strings("destinations"),
         jurisdictions=strings("jurisdictions", _JURISDICTION),
+        direction=choices("direction", {v: v for v in DIRECTIONS}),
     )
 
 
@@ -514,4 +545,6 @@ def _rule_to_dict(rule: Rule) -> dict:
         when["destinations"] = sorted(rule.destinations)
     if rule.jurisdictions is not None:
         when["jurisdictions"] = sorted(rule.jurisdictions)
+    if rule.direction is not None:
+        when["direction"] = sorted(rule.direction)
     return {"name": rule.name, "when": when, "action": rule.action}
