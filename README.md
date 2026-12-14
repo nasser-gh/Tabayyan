@@ -267,6 +267,23 @@ hidden behind zero-width, Arabic-Indic, or fullwidth characters, with the
 normalization pre-pass on vs off — recall stays `1.000` normalized and
 collapses without it. Full tables in [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
 
+**The harder test.** Those two benchmarks show the detectors meet their own
+design assumptions. [benchmarks/REALISTIC.md](benchmarks/REALISTIC.md) asks
+what happens in documents shaped like real LLM traffic, with identifiers typed
+the way people type them:
+
+| 4,000 synthetic documents, 21 genres | Tabayyan | Naive regex |
+|---|---:|---:|
+| Supported types: values fully protected | 84.8% | 41.1% |
+| All types, including ones not supported | 74.3% | 36.0% |
+| False positives per 1,000 documents | 50.0 | 35.0 |
+
+Checksum-backed identifiers and emails are fully covered. Arabic names without
+a particle or trigger, unlabelled record numbers and some phone layouts are
+missed, and English names and dates of birth are not detected at all. The
+report lists every format with its own rate. It is still synthetic, and the
+corpus was written by the same project as the detectors.
+
 Validators are independently cross-checked: National ID against
 [alhazmy13/Saudi-ID-Validator](https://github.com/alhazmy13/Saudi-ID-Validator),
 and IBAN + Luhn against python-stdnum plus official card-network test PANs.

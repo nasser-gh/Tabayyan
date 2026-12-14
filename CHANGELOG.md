@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **Benchmark (realistic phrasing):** new `benchmarks/realistic.py` and
+  `benchmarks/REALISTIC.md`. 4,000 synthetic documents in 21 genres with
+  identifiers written the way people type them and ordinary numbers mixed in,
+  scoring coverage, partial exposure, false positives and over-capture in the
+  same text, with per-format tables and examples of misses. Headline on
+  supported types: about 85% of values fully protected, well below the
+  near-perfect scores of the existing decoy and noise benchmarks. A reduced
+  sample runs in the test suite as a regression gate. No detector changes in
+  this entry.
 
 ## 0.12.0
 Two additions, both opt-in and both experimental (see
