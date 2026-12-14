@@ -84,7 +84,8 @@ A complete example ships in
 | `home` | `"SA"` | Home jurisdiction (two-letter country code). A destination is *inside* when its jurisdiction equals `home`. |
 | `destinations` | `[]` | The endpoints you have declared. |
 | `rules` | `[]` | Ordered rules. **First match wins.** |
-| `default_action` | `"redact"` | Action when no rule matches. |
+| `default_action` | `"redact"` | Action for a request when no rule matches. |
+| `response_action` | `"redact"` | Action for a model reply when no rule matches. See [Replies](#replies). |
 | `unknown_destination` | `"outside"` | What to do with a host that is not declared. `"outside"`: treat it as outside and run the rules. `"block"`: refuse the call, whatever it contains. |
 | `trust_sa_tld` | `false` | Treat an undeclared `.sa` host as inside. Off by default; a declared destination always overrides it. |
 
@@ -129,6 +130,7 @@ Every condition in `when` must hold. An empty `when` matches everything.
 | `known_destination` | `true` / `false` | the host is (not) declared. |
 | `destinations` | destination names | the destination is one of them. |
 | `jurisdictions` | country codes | the destination is hosted in one of them. |
+| `direction` | `request`, `response` (one or a list) | the text is travelling that way. **Omitted means requests only.** |
 
 ### Actions
 
@@ -147,6 +149,34 @@ Every condition in `when` must hold. An empty `when` matches everything.
 `block_categories` and `block_cross_border` on the `Guard` still apply on top
 of a policy. They can add a block; they cannot loosen one.
 
+## Replies
+
+The Guard can also check what the model sends back
+(`Guard.wrap(..., guard_response=True)` or `Guard.protect_response()`, see
+[Middleware](middleware.md#protecting-the-reply)). Residency rules are written
+about data leaving, so they do not apply to replies unless they say so:
+
+```json
+{
+  "response_action": "redact",
+  "rules": [
+    {"name": "no-health-data-in-replies",
+     "when": {"direction": "response", "categories": ["sensitive_health"]},
+     "action": "block"},
+    {"name": "in-kingdom-replies-stay-clear",
+     "when": {"direction": "response", "location": "inside"},
+     "action": "allow"}
+  ]
+}
+```
+
+- A rule without `direction` is a request rule and is skipped for replies.
+- With no matching rule, a reply gets `response_action`.
+- `unknown_destination: "block"` refuses *sending* to an undeclared host. A
+  reply already in hand is judged by the rules and `response_action`.
+- A reply is never recorded as a cross-border transfer. Its audit record has
+  `direction: "response"`.
+
 ## Checking a policy
 
 ```bash
@@ -155,15 +185,18 @@ tabayyan policy residency-policy.json \
 ```
 
 ```text
-policy llm-residency 2026-12  id=cf918ee8c73363d6  valid
-home=SA  default_action=redact  unknown_destination=block  trust_sa_tld=False
+policy llm-residency 2026-12  id=082b10396760f4d6  valid
+home=SA  default_action=redact  response_action=redact  unknown_destination=block  trust_sa_tld=False
 destinations (3):
-  in-kingdom-llm  SA (inside)   llm.example.sa
-  cloud-llm       SE (outside)  contoso.openai.azure.com  basis: Transfer risk assessment TA-2026-003
+  in-kingdom-llm  SA (inside)  llm.example.sa
+  cloud-llm  SE (outside)  contoso.openai.azure.com  basis: Transfer risk assessment TA-2026-003
   vendor-sandbox  US (outside)  *.sandbox.example.com
-rules (4), first match wins:
-  1. health-stays-in-kingdom -> block
-  ...
+rules (5), first match wins:
+  1. health-stays-in-kingdom -> block  [request]
+  2. secret-stays-in-kingdom -> block  [request]
+  3. no-personal-data-without-transfer-basis -> block  [request]
+  4. in-kingdom-may-receive-clear-text -> allow  [request]
+  5. no-health-data-in-replies-from-outside -> block  [response]
 https://llm.example.sa/v1: host=llm.example.sa  inside  jurisdiction=SA  [in-kingdom-llm]  no-data action=allow (rule in-kingdom-may-receive-clear-text)
 api.openai.com: host=api.openai.com  outside  jurisdiction=?  [NOT DECLARED]  no-data action=block (rule builtin:unknown-destination)
 ```
@@ -184,6 +217,9 @@ With a policy, each `AuditRecord` also carries:
 | `known_destination` | `false` when the host was not declared. |
 | `transfer_basis` | As declared for the destination. |
 
+Every record, with or without a policy, also has `direction`: `"request"` or
+`"response"`.
+
 Keep the policy file under version control. `policy_id` then ties every audit
 record to the exact policy text that produced it.
 
@@ -196,7 +232,8 @@ tabayyan report audit.jsonl --json    # machine-readable
 
 The report aggregates the audit trail: outcomes, how many records held
 personal or health data, how many were addressed outside the Kingdom (and how
-many of those were blocked or sent unredacted), a per-destination table with
+many of those were blocked or sent unredacted), how many model replies were
+checked and how many held personal data, a per-destination table with
 jurisdiction and transfer basis, the rules that decided, and NDMO
 classification counts.
 

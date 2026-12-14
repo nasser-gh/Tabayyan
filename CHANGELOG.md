@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **Reply protection (experimental):** the Guard can now check what the model
+  sends back. `Guard.protect_response(text)` scans reply text, and
+  `Guard.wrap(..., guard_response=True)` applies it to OpenAI- and
+  Anthropic-shaped responses (verified against the real SDK response types).
+  New findings in a reply are masked even in tokenize mode, a reply is never
+  flagged as a cross-border transfer, and a blocked reply raises
+  `PermissionError`. `guard_response=True` with `stream=True` raises
+  `ValueError` before the call instead of passing an unchecked reply through.
+  `AuditRecord` gains `direction` (`request` / `response`). Residency policies
+  gain `response_action` and a `direction` rule condition; rules without it
+  stay request-only. The evidence report counts checked replies.
 - **Residency policy engine (experimental):** `Guard(policy=...)` accepts a
   declarative `tabayyan.policy.ResidencyPolicy` loaded from JSON. Endpoints
   are declared with their jurisdiction instead of being inferred from a `.sa`

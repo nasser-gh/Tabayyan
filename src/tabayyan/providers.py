@@ -41,6 +41,12 @@ class ProviderAdapter(Protocol):
         """Restore tokenized values in the response (tokenize mode)."""
         ...
 
+    # Optional. Needed only for Guard.wrap(..., guard_response=True):
+    #
+    #   def transform_response(self, resp, fn) -> int:
+    #       """Replace each piece of reply text with fn(text), in place.
+    #       Returns the number of text pieces visited."""
+
 
 def _redact_text_blocks(guard, blocks, destination, audits, vault):
     """Redact the `text` field of dict-shaped content blocks; keep the rest."""
@@ -56,6 +62,37 @@ def _redact_text_blocks(guard, blocks, destination, audits, vault):
         else:
             out.append(b)
     return out, blocked
+
+
+def _get(obj, name):
+    """Read a field from an SDK object or a plain dict."""
+    return obj.get(name) if isinstance(obj, dict) else getattr(obj, name, None)
+
+
+def _set(obj, name, value) -> bool:
+    try:
+        if isinstance(obj, dict):
+            obj[name] = value
+        else:
+            setattr(obj, name, value)
+        return True
+    except (AttributeError, TypeError):
+        return False
+
+
+def _transform_text_field(obj, fn) -> int:
+    """Apply fn to obj's `text` if it is a non-empty string. Returns 0 or 1.
+
+    Raises if the new text cannot be written back: a reply we could not
+    rewrite must not be reported as protected.
+    """
+    text = _get(obj, "text")
+    if not (isinstance(text, str) and text):
+        return 0
+    new = fn(text)
+    if new != text and not _set(obj, "text", new):
+        raise TypeError("response text is read-only; cannot apply redaction to it")
+    return 1
 
 
 class OpenAIAdapter:
@@ -85,6 +122,24 @@ class OpenAIAdapter:
                     msg.content = restore(msg.content, vault)
         except AttributeError:
             pass
+
+    def transform_response(self, resp, fn) -> int:
+        """Apply fn to every `choices[i].message.content` (str or text parts)."""
+        visited = 0
+        for choice in _get(resp, "choices") or []:
+            msg = _get(choice, "message")
+            if msg is None:
+                continue
+            content = _get(msg, "content")
+            if isinstance(content, str) and content:
+                new = fn(content)
+                if new != content and not _set(msg, "content", new):
+                    raise TypeError("response content is read-only; cannot apply redaction to it")
+                visited += 1
+            elif isinstance(content, list):
+                for part in content:
+                    visited += _transform_text_field(part, fn)
+        return visited
 
 
 class AnthropicAdapter:
@@ -132,6 +187,13 @@ class AnthropicAdapter:
                     pass
             elif isinstance(block, dict) and isinstance(block.get("text"), str):
                 block["text"] = restore(block["text"], vault)
+
+    def transform_response(self, resp, fn) -> int:
+        """Apply fn to the `text` of every block in `resp.content`."""
+        visited = 0
+        for block in _get(resp, "content") or []:
+            visited += _transform_text_field(block, fn)
+        return visited
 
 
 _REGISTRY: dict[str, ProviderAdapter] = {}

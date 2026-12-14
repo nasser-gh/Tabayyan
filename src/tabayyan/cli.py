@@ -244,6 +244,7 @@ def _cmd_policy(args: argparse.Namespace) -> int:
     label = " ".join(x for x in (policy.name, policy.version) if x) or "(unnamed)"
     print(f"policy {label}  id={policy.policy_id}  valid")
     print(f"home={policy.home}  default_action={policy.default_action}  "
+          f"response_action={policy.response_action}  "
           f"unknown_destination={policy.unknown_destination}  trust_sa_tld={policy.trust_sa_tld}")
     print(f"destinations ({len(policy.destinations)}):")
     for d in policy.destinations:
@@ -252,7 +253,8 @@ def _cmd_policy(args: argparse.Namespace) -> int:
         print(f"  {d.name}\t{d.jurisdiction} ({where})\t{', '.join(d.hosts)}{basis}")
     print(f"rules ({len(policy.rules)}), first match wins:")
     for i, r in enumerate(policy.rules, 1):
-        print(f"  {i}. {r.name} -> {r.action}")
+        applies = "/".join(sorted(r.direction)) if r.direction else "request"
+        print(f"  {i}. {r.name} -> {r.action}  [{applies}]")
     for r in resolutions:
         declared = r["declared"] or ("trusted .sa host" if r["known"] else "NOT DECLARED")
         print(f"{r['destination']}: host={r['host']}  {r['location']}  "

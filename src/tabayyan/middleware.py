@@ -84,6 +84,8 @@ class AuditRecord:
     destination_jurisdiction: str | None = None
     known_destination: bool | None = None    # False = host not declared in the policy
     transfer_basis: str | None = None        # as declared for the destination
+    # "request": text going to the endpoint. "response": text it sent back.
+    direction: str = "request"
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False)
@@ -165,18 +167,45 @@ class Guard:
         return self.engine.scan(text)
 
     def protect(self, text: str, destination: str | None = None) -> ProtectResult:
+        """Scan text on its way to `destination`, then redact or block it."""
+        return self._protect(text, destination, "request")
+
+    def protect_response(self, text: str, destination: str | None = None) -> ProtectResult:
+        """Scan text that came back from `destination`, then redact or block it.
+
+        A model can return personal data the request never contained: from a
+        tool result, from retrieved documents, or from its own output. This
+        applies the same detectors to that text before it reaches the user.
+
+        Differences from `protect()`:
+          * It is never a cross-border transfer: the data is arriving.
+          * `block_cross_border` does not apply; `block_categories` does.
+          * In TOKENIZE mode new findings are masked, not tokenized. They were
+            not in the request, so there is nothing to restore them to, and a
+            fresh token could collide with one from the request vault.
+          * With a policy, only rules that name `"direction": "response"`
+            apply; otherwise the policy's `response_action` decides.
+        """
+        return self._protect(text, destination, "response")
+
+    def _protect(self, text: str, destination: str | None, direction: str) -> ProtectResult:
+        is_request = direction == "request"
         matches = self.engine.scan(text)
         categories = {m.category for m in matches}
         personal = bool(categories & _PERSONAL_CATEGORIES)
         health = Category.SENSITIVE_HEALTH in categories
 
-        decision = self.policy.evaluate(destination, matches) if self.policy else None
+        decision = (
+            self.policy.evaluate(destination, matches, direction=direction) if self.policy else None
+        )
         if decision is not None:
             in_kingdom = {"inside": True, "outside": False}.get(decision.location)
-            cross_border = bool(personal and decision.location == "outside")
+            cross_border = bool(is_request and personal and decision.location == "outside")
         else:
             in_kingdom = is_in_kingdom(destination, self.in_kingdom_hosts)
-            cross_border = bool(personal and in_kingdom is not True and destination is not None)
+            cross_border = bool(
+                is_request and personal and in_kingdom is not True and destination is not None
+            )
 
         block = bool(self.block_categories & categories) or (cross_border and self.block_cross_border)
         if decision is not None and decision.action == "block":
@@ -196,7 +225,10 @@ class Guard:
             action = "block"
             redacted = False
         elif matches and not pass_through:
-            result: RedactionResult = redact(text, matches, self.mode, salt=self.salt)
+            mode = self.mode
+            if not is_request and mode is RedactionMode.TOKENIZE:
+                mode = RedactionMode.MASK
+            result: RedactionResult = redact(text, matches, mode, salt=self.salt)
             out_text = result.text
             vault = result.vault
             action = "redact"
@@ -222,6 +254,7 @@ class Guard:
             data_classification=(c.value if (c := classify(matches)) else None),
             classification_summary=classification_summary(matches),
             values=[m.value for m in matches] if self.record_values else None,
+            direction=direction,
         )
         if decision is not None:
             rec.policy_id = decision.policy_id
@@ -345,7 +378,7 @@ class Guard:
 
     # --- provider-agnostic wrapper: one guard, every SDK (duck-typed) ---
     def wrap(self, client, provider: str = "auto", destination: str | None = None,
-             restore_response: bool = False):
+             restore_response: bool = False, guard_response: bool = False):
         """Wrap any LLM client behind the guard and return a uniform proxy.
 
         The returned object exposes a single ``create(**kwargs)`` method that
@@ -358,13 +391,27 @@ class Guard:
         ``tabayyan.providers.register_adapter``. For zero magic, call
         ``protect_messages(...)`` and your client yourself.
 
+        With ``guard_response=True`` the model's reply is scanned as well
+        (see ``protect_response``): personal data in it is redacted, or the
+        call raises ``PermissionError`` if policy blocks it. Response text is
+        checked before tokens are restored, so values restored from the
+        request vault are the caller's own and are left alone.
+
         Limitations match the underlying SDK: with ``stream=True`` the request
         is redacted but the streamed response is passed through (no restore).
+        A streamed reply cannot be checked, so ``guard_response=True`` with
+        ``stream=True`` raises ``ValueError`` before the client is called
+        rather than letting an unchecked reply through.
         """
         from .providers import resolve_adapter
 
         adapter = resolve_adapter(client, provider)
         guard = self
+        if guard_response and not callable(getattr(adapter, "transform_response", None)):
+            raise TypeError(
+                f"provider adapter {adapter.name!r} cannot guard responses: it has no "
+                "transform_response(resp, fn) method"
+            )
 
         class _Wrapped:
             provider_name = adapter.name
@@ -380,7 +427,31 @@ class Guard:
                         f"message containing {cats}"
                         + (f" (policy rule: {', '.join(rules)})" if rules else "")
                     )
+                if guard_response and kwargs.get("stream"):
+                    raise ValueError(
+                        "guard_response=True cannot check a streamed reply; "
+                        "call without stream=True, or scan the assembled text "
+                        "with Guard.protect_response()"
+                    )
                 resp = adapter.invoke(client, kwargs)
+                if guard_response:
+                    reply_audits: list = []
+
+                    def check(text: str) -> str:
+                        pr = guard.protect_response(text, destination=destination)
+                        reply_audits.append(pr.audit)
+                        return pr.text
+
+                    adapter.transform_response(resp, check)
+                    if any(a.blocked for a in reply_audits):
+                        cats = sorted({c for a in reply_audits if a.blocked
+                                       for c in a.category_summary})
+                        rules = sorted({a.policy_rule for a in reply_audits
+                                        if a.blocked and a.policy_rule})
+                        raise PermissionError(
+                            f"tabayyan Guard blocked a response containing {cats}"
+                            + (f" (policy rule: {', '.join(rules)})" if rules else "")
+                        )
                 if (restore_response and guard.mode is RedactionMode.TOKENIZE
                         and not kwargs.get("stream")):
                     adapter.restore_response(resp, vault)

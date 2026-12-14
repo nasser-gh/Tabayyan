@@ -326,6 +326,10 @@ tabayyan policy examples/residency-policy.json -d api.openai.com   # validate, e
 tabayyan report audit.jsonl                                        # evidence report
 ```
 
+Pass `guard_response=True` to `guard.wrap(...)` to scan the model's reply as
+well: personal data it returns (from a tool result, retrieved documents, or
+its own output) is redacted before it reaches the user.
+
 Undeclared hosts fail closed, every decision names the rule and policy version
 that made it, and the report is counts only. Tabayyan does not verify where a
 host is and does not judge whether a transfer is lawful: both are your
