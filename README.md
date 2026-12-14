@@ -124,7 +124,7 @@ Details in [playground/README.md](playground/README.md).
 
 ## Status
 
-Public release (v0.12.0). The pre-1.0 version numbers track development
+Public release (v0.12.1). The pre-1.0 version numbers track development
 milestones — the CHANGELOG documents each. Expect the API to stabilise
 toward 1.0. What's covered by versioning and what's still experimental is
 spelled out in [docs/api-stability.md](docs/api-stability.md).
@@ -466,7 +466,8 @@ tabayyan/
 - **v0.8.0** — Playground demo web UI, README UX overhaul, and the official brand identity.
 - **v0.8.1** — security hardening: partial-mode leak fix, tool-call payload scanning, tokenize collision fix, owner-only audit log, CLI exit code on unreadable input.
 - **v0.11.0** — grouped-digit detection (mobile, landline, IBAN, National ID written with spaces or dashes), named copyright holder and `NOTICE` file. 0.9.x and 0.10.x are skipped.
-- **v0.12.0** *(current)* — residency policy engine (declared destinations, ordered allow / redact / block rules, audit evidence report) and reply protection (`guard_response`). Both experimental.
+- **v0.12.0** — residency policy engine (declared destinations, ordered allow / redact / block rules, audit evidence report) and reply protection (`guard_response`). Both experimental.
+- **v0.12.1** *(current)* — realistic-phrasing benchmark, and five detection defects it exposed fixed (CR labels, labels matching inside words, two name-trigger bugs, VAT mislabelled as a card).
 - **Toward 1.0** — the verification, API-stability, and governance foundations are in place; 1.0 is a stabilization milestone rather than a feature one.
 
 ### After 1.0
