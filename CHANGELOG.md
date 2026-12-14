@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+
+## 0.13.0
+Three additions. One changes default behaviour: credentials are now detected
+and redacted unless the `secret` detector is disabled.
+
 - **Credential detection:** a new default detector for API keys, tokens,
   private keys and passwords, reported as entity type `credential` in the new
   category `credential` (classified Confidential, not personal data).
