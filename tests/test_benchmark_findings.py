@@ -59,8 +59,10 @@ def test_name_word_takes_its_prefixes_but_not_longer_words():
     assert found("الحساب باسم ريم الشهري") == [("arabic_name", "ريم الشهري")]
     assert found("اسمي ماجد القرني") == [("arabic_name", "ماجد القرني")]
     assert found("Name: طلال العسيري") == [("arabic_name", "طلال العسيري")]
-    # "قاسم" is a given name that contains "اسم"; it is not the word "name".
-    assert found("قاسم يقول الطلب جاهز") == []
+    # "قاسم" is a given name that contains "اسم"; it is not the word "name",
+    # so the words after it are not captured. The name itself is found by the
+    # lexicon.
+    assert found("قاسم يقول الطلب جاهز") == [("arabic_name", "قاسم")]
     assert found("username: مدير النظام") == []
 
 

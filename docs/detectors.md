@@ -16,13 +16,62 @@
 | National Address (short code) | format + keyword context | LOW |
 | Unified establishment number (700) | format + keyword context | LOW |
 | Medical Record Number | keyword context (health category) | LOW |
-| Arabic personal name | heuristic, context-gated | LOW |
+| Arabic personal name | context rules + name lexicon | LOW |
 | Credential: API key, token, private key, URL password | recognisable format | MEDIUM |
 | Credential: labelled `password = …` / `كلمة المرور: …` | label + separator | LOW |
 | Lookalike / homoglyph domain | skeleton + edit distance (opt-in) | HIGH/MEDIUM |
 
 HIGH is reserved for checksum-backed types. LOW types need contextual
 confirmation before action.
+
+## Arabic names
+
+Names are found two ways, and both report LOW confidence.
+
+**Context rules.** A title or label ("السيد", "الدكتور", "اسم المريض:",
+"Name:"), or a particle inside the name (بن, بنت, عبد..., أبو, أم, آل), marks
+what follows as a name. These work for any name, including ones the library
+has never seen. Titles and labels match whole words only.
+
+**Name lexicon.** `tabayyan.detectors.name_lexicon` holds common Saudi given
+names and family names, each marked either unambiguous or ambiguous. A word
+is ambiguous when it is also an ordinary word: "عمر" (age), "سارة"
+(pleasant), "الشهري" (monthly), "السلمي" (peaceful). The rules:
+
+- A run of name words is reported when it contains an unambiguous name, or is
+  three or more name words long. "علي القحطاني" is a name; "علي الشهري" alone
+  is not, because both words are ambiguous.
+- A single word is reported only if it is an unambiguous given name or an
+  unambiguous family name.
+- After an unambiguous given name, one following word outside the lexicon is
+  taken as the family name ("محمد الغشام"), unless it is a verb, a function
+  word or a word carrying a conjunction or preposition.
+- Nothing is reported after an organisation, place or royal-title word:
+  "مصرف الراجحي", "طريق الملك فهد", "مستشفى سليمان الحبيب". Family names
+  that are also brands need a given name beside them.
+- Spelling is folded before lookup: hamza forms of alef, tatweel and vowel
+  marks. "أحمد" and "احمد" are the same entry.
+
+**Limits.**
+
+- A name outside the lexicon with no title, label or particle is missed.
+  On the realistic benchmark that is about half of such names.
+- When the family name is known and the given name is not, only the family
+  name is covered ("هذال القحطاني" leaves "هذال" visible). The reverse case
+  is handled by the surname rule above.
+- The lexicon is Saudi-centred. Names common elsewhere in the Arab world are
+  less well covered.
+- Latin-script names are not detected.
+
+**Check on real text.** The benchmark corpus is synthetic, so the lexicon was
+also run over Arabic newswire (the UD Arabic-PADT treebank, 7,664 sentences,
+used for local evaluation only and not redistributed). It produced 642
+detections. A random 100 were labelled by hand by one annotator: 95 pointed
+at a real person, 4 took in a following word that was not part of the name,
+and 1 was not a person. Of the 95, 22 covered only part of the name, almost
+always because the other part was not in the lexicon. Recall on this text was
+not measured. Newswire is not chat or business text, and its names are mostly
+non-Saudi, so read this as a precision check only.
 
 ## Grouped digits
 

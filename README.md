@@ -274,13 +274,15 @@ the way people type them:
 
 | 4,000 synthetic documents, 21 genres | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 87.0% | 41.1% |
-| All types, including ones not supported | 76.3% | 36.0% |
-| False positives per 1,000 documents | 8.5 | 35.0 |
+| Supported types: values fully protected | 92.7% | 41.1% |
+| All types, including ones not supported | 81.2% | 36.0% |
+| False positives per 1,000 documents | 9.0 | 37.0 |
 
-Checksum-backed identifiers and emails are fully covered. Arabic names without
-a particle or trigger, unlabelled record numbers and some phone layouts are
-missed, and English names and dates of birth are not detected at all. The
+Checksum-backed identifiers and emails are fully covered. Arabic names are
+covered at 84% overall: about 98% when the name is in the built-in list of
+common Saudi names, and about half when it is not. Unlabelled record numbers
+and some phone layouts are missed, and English names and dates of birth are
+not detected at all. The
 report lists every format with its own rate. It is still synthetic, and the
 corpus was written by the same project as the detectors.
 
@@ -432,8 +434,10 @@ Tabayyan is a **detection aid, not a compliance guarantee**.
   cross-validated against an independent reference (100% agreement on 50k+
   samples) but **not** an authoritative government spec. Confirm before
   production reliance (see docs/REFERENCES.md).
-- **Arabic name** detection is a heuristic, not ML NER: recall is limited
-  by design to protect precision.
+- **Arabic name** detection is rules plus a list of common Saudi names, not
+  ML NER. Names outside the list are found only next to a title, a label or
+  a particle (بن, عبد, أبو), and a known family name can be covered while an
+  unknown given name beside it is not. See docs/detectors.md.
 - **CR** has no public checksum; detection is format + keyword context only.
 - **MRN** has no national format; detection is keyword-context only and is
   inherently lower precision. It is still tagged as **health data**, which
@@ -467,6 +471,7 @@ tabayyan/
 - **v0.8.1** — security hardening: partial-mode leak fix, tool-call payload scanning, tokenize collision fix, owner-only audit log, CLI exit code on unreadable input.
 - **v0.11.0** — grouped-digit detection (mobile, landline, IBAN, National ID written with spaces or dashes), named copyright holder and `NOTICE` file. 0.9.x and 0.10.x are skipped.
 - **v0.12.0** — residency policy engine (declared destinations, ordered allow / redact / block rules, audit evidence report) and reply protection (`guard_response`). Both experimental.
+- **Unreleased** — Saudi name lexicon (Arabic-name coverage 57.5% → 84.1% on the realistic benchmark) and a fix for name triggers firing inside longer words.
 - **v0.12.1** — realistic-phrasing benchmark, and five detection defects it exposed fixed (CR labels, labels matching inside words, two name-trigger bugs, VAT mislabelled as a card).
 - **v0.13.0** *(current)* — tamper-evident hash-chained audit log with `tabayyan verify`, five built-in policy presets (baseline, strict, government, health, financial), and credential detection (API keys, tokens, private keys, passwords).
 - **Toward 1.0** — the verification, API-stability, and governance foundations are in place; 1.0 is a stabilization milestone rather than a feature one.

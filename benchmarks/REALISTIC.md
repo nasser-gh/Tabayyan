@@ -10,14 +10,14 @@ quoting a number.
 
 |  | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 87.0% | 41.1% |
-| Supported types: partially exposed | 0.0% | 0.0% |
-| Supported types: missed | 13.0% | 58.9% |
-| All types incl. unsupported: fully protected | 76.3% | 36.0% |
-| False positives per 1,000 documents | 8.5 | 35.0 |
-| Documents with at least one false positive | 0.8% | 3.5% |
-| Precision (detections that hit a real value) | 99.4% | 94.9% |
-| Detections that also swallow surrounding text | 2.1% | 0.0% |
+| Supported types: values fully protected | 92.7% | 41.1% |
+| Supported types: partially exposed | 0.6% | 0.0% |
+| Supported types: missed | 6.7% | 58.9% |
+| All types incl. unsupported: fully protected | 81.2% | 36.0% |
+| False positives per 1,000 documents | 9.0 | 37.0 |
+| Documents with at least one false positive | 0.9% | 3.7% |
+| Precision (detections that hit a real value) | 99.4% | 94.6% |
+| Detections that also swallow surrounding text | 0.3% | 0.0% |
 
 *Supported types* are the ones Tabayyan claims to detect. *All types* adds
 English names and dates of birth, which it does not detect at all. IP
@@ -28,18 +28,18 @@ purpose, though they are a network identifier rather than personal data.
 
 | Type | Values | Protected | Partial | Missed | Protected % | Correct label % |
 |---|---:|---:|---:|---:|---:|---:|
-| nid | 722 | 679 | 0 | 43 | 94.0% | 94.0% |
+| nid | 722 | 690 | 0 | 32 | 95.6% | 95.6% |
 | iqama | 278 | 278 | 0 | 0 | 100.0% | 100.0% |
 | iban | 612 | 612 | 0 | 0 | 100.0% | 100.0% |
 | card | 221 | 221 | 0 | 0 | 100.0% | 100.0% |
-| mobile | 1448 | 1299 | 0 | 149 | 89.7% | 89.6% |
-| landline | 222 | 205 | 0 | 17 | 92.3% | 92.3% |
+| mobile | 1448 | 1321 | 0 | 127 | 91.2% | 90.7% |
+| landline | 222 | 200 | 0 | 22 | 90.1% | 90.1% |
 | email | 611 | 611 | 0 | 0 | 100.0% | 100.0% |
 | vat | 222 | 222 | 0 | 0 | 100.0% | 100.0% |
-| cr | 222 | 222 | 0 | 0 | 100.0% | 89.6% |
-| mrn | 392 | 332 | 0 | 60 | 84.7% | 84.7% |
+| cr | 222 | 222 | 0 | 0 | 100.0% | 91.9% |
+| mrn | 392 | 319 | 0 | 73 | 81.4% | 81.4% |
 | ip | 55 | 55 | 0 | 0 | 100.0% | 100.0% |
-| name_ar | 1336 | 780 | 0 | 556 | 58.4% | 58.4% |
+| name_ar | 1336 | 1124 | 41 | 171 | 84.1% | 84.1% |
 | name_en *(unsupported)* | 556 | 0 | 0 | 556 | 0.0% | n/a |
 | dob *(unsupported)* | 335 | 0 | 0 | 335 | 0.0% | n/a |
 
@@ -51,73 +51,73 @@ caught.
 
 | Type | Format | Values | Protected % | Partial | Missed |
 |---|---|---:|---:|---:|---:|
-| nid | dashed_4_4_2 | 51 | 60.8% | 0 | 20 |
-| nid | grouped_4_4_2 | 63 | 63.5% | 0 | 23 |
-| nid | arabic_digits | 104 | 100.0% | 0 | 0 |
-| nid | contiguous | 504 | 100.0% | 0 | 0 |
-| iqama | arabic_digits | 42 | 100.0% | 0 | 0 |
-| iqama | contiguous | 199 | 100.0% | 0 | 0 |
-| iqama | dashed_4_4_2 | 14 | 100.0% | 0 | 0 |
-| iqama | grouped_4_4_2 | 23 | 100.0% | 0 | 0 |
-| iban | arabic digits | 33 | 100.0% | 0 | 0 |
-| iban | contiguous | 310 | 100.0% | 0 | 0 |
-| iban | dashed groups | 47 | 100.0% | 0 | 0 |
-| iban | lowercase | 51 | 100.0% | 0 | 0 |
-| iban | spaced groups | 171 | 100.0% | 0 | 0 |
-| card | contiguous | 87 | 100.0% | 0 | 0 |
-| card | dashed 4-4-4-4 | 23 | 100.0% | 0 | 0 |
-| card | spaced 4-4-4-4 | 111 | 100.0% | 0 | 0 |
-| mobile | (+966) 5X XXX XXXX | 21 | 0.0% | 0 | 21 |
-| mobile | 05X.XXX.XXXX (dots) | 52 | 0.0% | 0 | 52 |
-| mobile | 5XXXXXXXX (no zero) | 76 | 0.0% | 0 | 76 |
-| mobile | +966 5X XXX XXXX | 116 | 100.0% | 0 | 0 |
-| mobile | +966-5X-XXX-XXXX | 28 | 100.0% | 0 | 0 |
-| mobile | +9665XXXXXXXX | 215 | 100.0% | 0 | 0 |
-| mobile | 009665XXXXXXXX | 39 | 100.0% | 0 | 0 |
-| mobile | 05X XXX XXXX | 155 | 100.0% | 0 | 0 |
-| mobile | 05X-XXX-XXXX | 60 | 100.0% | 0 | 0 |
-| mobile | 05XX XXX XXX | 51 | 100.0% | 0 | 0 |
-| mobile | 05XXXXXXXX | 440 | 100.0% | 0 | 0 |
-| mobile | 9665XXXXXXXX | 66 | 100.0% | 0 | 0 |
-| mobile | arabic 05X XXX XXXX | 44 | 100.0% | 0 | 0 |
-| mobile | arabic 05XXXXXXXX | 85 | 100.0% | 0 | 0 |
-| landline | (01X) XXX XXXX | 17 | 0.0% | 0 | 17 |
-| landline | +966 1X XXX XXXX | 24 | 100.0% | 0 | 0 |
-| landline | +9661XXXXXXXX | 23 | 100.0% | 0 | 0 |
-| landline | 01X XXX XXXX | 51 | 100.0% | 0 | 0 |
-| landline | 01X-XXXXXXX | 32 | 100.0% | 0 | 0 |
-| landline | 01XXXXXXXX | 75 | 100.0% | 0 | 0 |
-| email | lowercase | 488 | 100.0% | 0 | 0 |
-| email | mixed case | 70 | 100.0% | 0 | 0 |
-| email | plus tag | 53 | 100.0% | 0 | 0 |
-| vat | 15 digits | 193 | 100.0% | 0 | 0 |
-| vat | arabic digits | 29 | 100.0% | 0 | 0 |
-| cr | 10 digits | 184 | 100.0% | 0 | 0 |
-| cr | arabic digits | 38 | 100.0% | 0 | 0 |
-| mrn | File No. 483920 (no 'medical') | 23 | 0.0% | 0 | 23 |
-| mrn | ملف المريض رقم 483920 | 37 | 0.0% | 0 | 37 |
-| mrn | MRN 483920 | 69 | 100.0% | 0 | 0 |
-| mrn | MRN#483920 | 25 | 100.0% | 0 | 0 |
-| mrn | MRN: A1234567 | 85 | 100.0% | 0 | 0 |
-| mrn | Medical Record No. 483920 | 24 | 100.0% | 0 | 0 |
-| mrn | رقم الملف الطبي (arabic digits) | 31 | 100.0% | 0 | 0 |
-| mrn | رقم الملف الطبي 483920 | 98 | 100.0% | 0 | 0 |
+| nid | dashed_4_4_2 | 45 | 64.4% | 0 | 16 |
+| nid | grouped_4_4_2 | 63 | 74.6% | 0 | 16 |
+| nid | arabic_digits | 102 | 100.0% | 0 | 0 |
+| nid | contiguous | 512 | 100.0% | 0 | 0 |
+| iqama | arabic_digits | 46 | 100.0% | 0 | 0 |
+| iqama | contiguous | 195 | 100.0% | 0 | 0 |
+| iqama | dashed_4_4_2 | 15 | 100.0% | 0 | 0 |
+| iqama | grouped_4_4_2 | 22 | 100.0% | 0 | 0 |
+| iban | arabic digits | 23 | 100.0% | 0 | 0 |
+| iban | contiguous | 312 | 100.0% | 0 | 0 |
+| iban | dashed groups | 57 | 100.0% | 0 | 0 |
+| iban | lowercase | 41 | 100.0% | 0 | 0 |
+| iban | spaced groups | 179 | 100.0% | 0 | 0 |
+| card | contiguous | 78 | 100.0% | 0 | 0 |
+| card | dashed 4-4-4-4 | 34 | 100.0% | 0 | 0 |
+| card | spaced 4-4-4-4 | 109 | 100.0% | 0 | 0 |
+| mobile | (+966) 5X XXX XXXX | 24 | 0.0% | 0 | 24 |
+| mobile | 05X.XXX.XXXX (dots) | 32 | 0.0% | 0 | 32 |
+| mobile | 5XXXXXXXX (no zero) | 71 | 0.0% | 0 | 71 |
+| mobile | +966 5X XXX XXXX | 114 | 100.0% | 0 | 0 |
+| mobile | +966-5X-XXX-XXXX | 30 | 100.0% | 0 | 0 |
+| mobile | +9665XXXXXXXX | 218 | 100.0% | 0 | 0 |
+| mobile | 009665XXXXXXXX | 41 | 100.0% | 0 | 0 |
+| mobile | 05X XXX XXXX | 135 | 100.0% | 0 | 0 |
+| mobile | 05X-XXX-XXXX | 61 | 100.0% | 0 | 0 |
+| mobile | 05XX XXX XXX | 59 | 100.0% | 0 | 0 |
+| mobile | 05XXXXXXXX | 454 | 100.0% | 0 | 0 |
+| mobile | 9665XXXXXXXX | 72 | 100.0% | 0 | 0 |
+| mobile | arabic 05X XXX XXXX | 42 | 100.0% | 0 | 0 |
+| mobile | arabic 05XXXXXXXX | 95 | 100.0% | 0 | 0 |
+| landline | (01X) XXX XXXX | 22 | 0.0% | 0 | 22 |
+| landline | +966 1X XXX XXXX | 35 | 100.0% | 0 | 0 |
+| landline | +9661XXXXXXXX | 14 | 100.0% | 0 | 0 |
+| landline | 01X XXX XXXX | 48 | 100.0% | 0 | 0 |
+| landline | 01X-XXXXXXX | 23 | 100.0% | 0 | 0 |
+| landline | 01XXXXXXXX | 80 | 100.0% | 0 | 0 |
+| email | lowercase | 491 | 100.0% | 0 | 0 |
+| email | mixed case | 64 | 100.0% | 0 | 0 |
+| email | plus tag | 56 | 100.0% | 0 | 0 |
+| vat | 15 digits | 190 | 100.0% | 0 | 0 |
+| vat | arabic digits | 32 | 100.0% | 0 | 0 |
+| cr | 10 digits | 190 | 100.0% | 0 | 0 |
+| cr | arabic digits | 32 | 100.0% | 0 | 0 |
+| mrn | File No. 483920 (no 'medical') | 27 | 0.0% | 0 | 27 |
+| mrn | ملف المريض رقم 483920 | 46 | 0.0% | 0 | 46 |
+| mrn | MRN 483920 | 79 | 100.0% | 0 | 0 |
+| mrn | MRN#483920 | 18 | 100.0% | 0 | 0 |
+| mrn | MRN: A1234567 | 72 | 100.0% | 0 | 0 |
+| mrn | Medical Record No. 483920 | 36 | 100.0% | 0 | 0 |
+| mrn | رقم الملف الطبي (arabic digits) | 30 | 100.0% | 0 | 0 |
+| mrn | رقم الملف الطبي 483920 | 84 | 100.0% | 0 | 0 |
 | ip | private IPv4 | 55 | 100.0% | 0 | 0 |
-| name_ar | given only | 137 | 30.7% | 0 | 95 |
-| name_ar | given + family | 462 | 32.0% | 0 | 314 |
-| name_ar | given given family | 263 | 44.1% | 0 | 147 |
-| name_ar | given bin given family | 247 | 100.0% | 0 | 0 |
-| name_ar | given bint given family | 140 | 100.0% | 0 | 0 |
-| name_ar | kunya (أبو/أم) | 87 | 100.0% | 0 | 0 |
-| name_en | Given Family | 321 | 0.0% | 0 | 321 |
-| name_en | Given Given Family | 113 | 0.0% | 0 | 113 |
-| name_en | Given bin Given Family | 56 | 0.0% | 0 | 56 |
-| name_en | UPPERCASE | 66 | 0.0% | 0 | 66 |
-| dob | DD-MM-YYYY | 25 | 0.0% | 0 | 25 |
-| dob | DD/MM/YYYY | 107 | 0.0% | 0 | 107 |
-| dob | YYYY-MM-DD | 55 | 0.0% | 0 | 55 |
-| dob | hijri DD/MM/YYYYهـ | 93 | 0.0% | 0 | 93 |
-| dob | hijri arabic digits | 55 | 0.0% | 0 | 55 |
+| name_ar | given only | 108 | 63.9% | 0 | 39 |
+| name_ar | given + family | 473 | 76.3% | 25 | 87 |
+| name_ar | given given family | 272 | 77.6% | 16 | 45 |
+| name_ar | given bin given family | 249 | 100.0% | 0 | 0 |
+| name_ar | given bint given family | 160 | 100.0% | 0 | 0 |
+| name_ar | kunya (أبو/أم) | 74 | 100.0% | 0 | 0 |
+| name_en | Given Family | 325 | 0.0% | 0 | 325 |
+| name_en | Given Given Family | 100 | 0.0% | 0 | 100 |
+| name_en | Given bin Given Family | 79 | 0.0% | 0 | 79 |
+| name_en | UPPERCASE | 52 | 0.0% | 0 | 52 |
+| dob | DD-MM-YYYY | 37 | 0.0% | 0 | 37 |
+| dob | DD/MM/YYYY | 101 | 0.0% | 0 | 101 |
+| dob | YYYY-MM-DD | 58 | 0.0% | 0 | 58 |
+| dob | hijri DD/MM/YYYYهـ | 90 | 0.0% | 0 | 90 |
+| dob | hijri arabic digits | 49 | 0.0% | 0 | 49 |
 
 ## By context (Tabayyan)
 
@@ -125,72 +125,83 @@ caught.
 
 | Type | Context | Values | Protected % |
 |---|---|---:|---:|
-| nid | bare | 166 | 91.0% |
-| nid | labeled | 556 | 95.0% |
+| nid | bare | 166 | 92.8% |
+| nid | labeled | 556 | 96.4% |
 | iqama | labeled | 278 | 100.0% |
 | iban | bare | 111 | 100.0% |
 | iban | labeled | 501 | 100.0% |
 | card | bare | 55 | 100.0% |
 | card | labeled | 166 | 100.0% |
-| mobile | bare | 556 | 91.0% |
-| mobile | labeled | 892 | 88.9% |
-| landline | labeled | 222 | 92.3% |
+| mobile | bare | 556 | 91.4% |
+| mobile | labeled | 892 | 91.1% |
+| landline | labeled | 222 | 90.1% |
 | email | bare | 278 | 100.0% |
 | email | labeled | 333 | 100.0% |
 | vat | labeled | 222 | 100.0% |
 | cr | labeled | 222 | 100.0% |
-| mrn | labeled | 392 | 84.7% |
+| mrn | labeled | 392 | 81.4% |
 | ip | labeled | 55 | 100.0% |
-| name_ar | bare | 501 | 39.9% |
-| name_ar | labeled | 835 | 69.5% |
+| name_ar | bare | 501 | 77.4% |
+| name_ar | labeled | 835 | 88.1% |
 | name_en | bare | 222 | 0.0% |
 | name_en | labeled | 334 | 0.0% |
 | dob | labeled | 335 | 0.0% |
+
+## Arabic names: inside and outside the lexicon
+
+The corpus draws Arabic names from two sources: common names, and a held-out
+list of less common names that is deliberately kept out of the library's name
+lexicon. `mixed` has one part from each. Real text sits somewhere between the
+first row and the last, depending on how common the names in it are.
+
+| Names drawn from | Values | Protected % | Partial | Missed |
+|---|---:|---:|---:|---:|
+| common names only | 826 | 97.6% | 0 | 20 |
+| one common part, one held-out part | 253 | 71.1% | 41 | 32 |
+| held-out names only | 257 | 53.7% | 0 | 119 |
 
 ## By genre (Tabayyan, all types)
 
 | Genre | Values | Protected % |
 |---|---:|---:|
-| bank_ar | 224 | 70.5% |
+| bank_ar | 224 | 88.8% |
 | bank_en | 110 | 100.0% |
-| chat_ar | 1232 | 80.3% |
-| chat_en | 224 | 66.1% |
-| chat_mixed | 168 | 76.2% |
-| clinical_ar | 672 | 79.8% |
-| clinical_en | 392 | 51.8% |
-| clinical_mixed | 224 | 95.1% |
-| csv | 385 | 60.8% |
-| email_ar | 728 | 80.6% |
-| email_en | 728 | 67.4% |
-| hr_ar | 605 | 79.2% |
-| hr_en | 165 | 63.6% |
+| chat_ar | 1232 | 85.6% |
+| chat_en | 224 | 72.3% |
+| chat_mixed | 168 | 90.5% |
+| clinical_ar | 672 | 82.9% |
+| clinical_en | 392 | 50.3% |
+| clinical_mixed | 224 | 94.2% |
+| csv | 385 | 74.8% |
+| email_ar | 728 | 88.5% |
+| email_en | 728 | 67.7% |
+| hr_ar | 605 | 83.5% |
+| hr_en | 165 | 64.8% |
 | invoice_ar | 110 | 100.0% |
 | invoice_en | 165 | 100.0% |
-| json | 330 | 70.3% |
-| log | 275 | 95.3% |
-| ticket_ar | 165 | 79.4% |
-| ticket_en | 220 | 73.2% |
-| ticket_mixed | 110 | 67.3% |
+| json | 330 | 76.1% |
+| log | 275 | 95.6% |
+| ticket_ar | 165 | 90.3% |
+| ticket_en | 220 | 74.1% |
+| ticket_mixed | 110 | 86.4% |
 
 ## False positives
 
-Tabayyan: 34 across 4000 documents. Naive regex: 140.
+Tabayyan: 36 across 4000 documents. Naive regex: 148.
 
 | What was flagged (non-personal value) | Tabayyan | Naive regex |
 |---|---:|---:|
-| order | 24 | 138 |
-| tracking | 7 | 0 |
-| serial | 2 | 0 |
-| ref12 | 1 | 1 |
-| session | 0 | 1 |
+| order | 23 | 145 |
+| tracking | 13 | 0 |
+| session | 0 | 3 |
 
 | Flagged as (Tabayyan) | Count |
 |---|---:|
-| saudi_national_id | 12 |
-| credit_card | 7 |
+| credit_card | 13 |
+| saudi_iqama | 9 |
 | saudi_mobile | 7 |
-| saudi_iqama | 5 |
-| saudi_landline | 3 |
+| saudi_landline | 6 |
+| saudi_national_id | 1 |
 
 ## Over-capture
 
@@ -199,7 +210,7 @@ past it. The value is protected, but ordinary words are redacted with it.
 
 | Flagged as | Count | Example (whole detected span) |
 |---|---:|---|
-| arabic_name | 116 | `عمر عبدالرحمن الزهراني يقول الطلبية` |
+| arabic_name | 18 | `المستفيد أبو مشعل` |
 
 ## Examples of what is missed
 
@@ -207,38 +218,38 @@ Synthetic values, shown so the gaps are concrete.
 
 | Type | Format | Outcome | Text |
 |---|---|---|---|
-| nid | grouped_4_4_2 | missed | `1055 0087 57` |
-| nid | dashed_4_4_2 | missed | `ابشر، هويتي 1808-5560-86 وتاريخ ميلا` |
-| mobile | 5XXXXXXXX (no zero) | missed | ` 801253 ⏎ جوال المرافق: 539241968 ⏎ الموعد القا` |
-| mobile | 05X.XXX.XXXX (dots) | missed | `5 and callback number 058.163.5401. Case 15276` |
-| mobile | (+966) 5X XXX XXXX | missed | `ick it up, his mobile (+966) 50 400 7115` |
-| landline | (01X) XXX XXXX | missed | `lasiri@example.com أو (016) 161 5969 تحويلة 9813` |
-| mrn | File No. 483920 (no 'medical') | missed | `: 1834728550 ⏎ File No. 689832 ⏎ Phone: 058 ` |
-| mrn | ملف المريض رقم 483920 | missed | `نبض 20 ⏎ ملف المريض رقم 413207` |
-| name_ar | given + family | missed | `جوال سعود السلمي هو 05875364` |
-| name_ar | given given family | missed | `يا زياد خالد العمري رقم الطلب 8` |
-| name_ar | given only | missed | `جوال سارة هو 58675548` |
-| name_en | Given Family | missed | `Amal Al-Dosari will pick i` |
-| name_en | Given bin Given Family | missed | `Employee: Fahad bin Ahmed Al-Anazi ⏎ National ID` |
-| name_en | Given Given Family | missed | `Patient Sultan Mohammed Al-Tamimi, رقم الملف ` |
-| name_en | UPPERCASE | missed | `Pt: OMAR ALMALKI \| ID 155218` |
-| dob | DD-MM-YYYY | missed | `3177848 وتاريخ ميلادي 18-05-1997` |
-| dob | DD/MM/YYYY | missed | `845856) تاريخ الميلاد 21/01/2008 تم تجديد عق` |
-| dob | hijri DD/MM/YYYYهـ | missed | `718832 ⏎ Date of birth: 19/08/1418هـ ⏎ Mobile: +` |
-| dob | YYYY-MM-DD | missed | `٠٠٣١٤٦. ⏎ تاريخ الميلاد 2004-04-26. ⏎ راجع العيا` |
-| dob | hijri arabic digits | missed | `9602373 وتاريخ ميلادي ١٤٢١/١٢/٢٠ هـ` |
+| nid | grouped_4_4_2 | missed | `1190 7014 72;Ibrahim Al-` |
+| nid | dashed_4_4_2 | missed | `1496-0720-65;Sara Alqarn` |
+| mobile | (+966) 5X XXX XXXX | missed | `ick it up, his mobile (+966) 59 330 1756` |
+| mobile | 05X.XXX.XXXX (dots) | missed | `9. Next of kin mobile 050.733.6882.` |
+| mobile | 5XXXXXXXX (no zero) | missed | `الله، هذا رقمي الجديد 580950601 احفظه عندك` |
+| landline | (01X) XXX XXXX | missed | `لبريدي 52418، للتواصل (013) 995 5874` |
+| mrn | ملف المريض رقم 483920 | missed | `العنزي ⏎ ملف المريض رقم 028837 ⏎ جوال المراف` |
+| mrn | File No. 483920 (no 'medical') | missed | `ki Al-Anazi, File No. 488102, DOB 12/04/` |
+| name_ar | given + family | missed | `جوال ثامر العثيم هو 05455681` |
+| name_ar | given only | missed | `بيانات الموظف ⏎ الاسم: ضاوي ⏎ رقم الهوية:` |
+| name_ar | given given family | partial | `{"name": "عقاب سفر العمري", "national` |
+| name_ar | given given family | missed | `التذكرة #92311 ⏎ العميل عقاب عوض الفوزان يشتكي من تأ` |
+| name_ar | given + family | partial | `شعار نقل كفالة للعامل عطية العسيري رقم الإقامة` |
+| name_en | Given Family | missed | `Khalid Al-Anazi will pick i` |
+| name_en | Given Given Family | missed | `Employee: Fahad Majed Al-Subaie ⏎ National ID` |
+| name_en | Given bin Given Family | missed | `Patient Naif bin Omar Almalki, Medical Re` |
+| name_en | UPPERCASE | missed | `Employee: FAISAL ALMALKI ⏎ National ID` |
+| dob | hijri DD/MM/YYYYهـ | missed | `٨٦٤٨٨٧٧ وتاريخ ميلادي 07/07/1400هـ` |
+| dob | hijri arabic digits | missed | `688552 ⏎ Date of birth: ١٤٢١/١١/٢٨ هـ ⏎ Mobile: ` |
+| dob | YYYY-MM-DD | missed | `853861 ⏎ تاريخ الميلاد: 1970-01-01 ⏎ الجوال: +96` |
+| dob | DD/MM/YYYY | missed | `3717118 وتاريخ ميلادي 08/04/1972` |
+| dob | DD-MM-YYYY | missed | `878496. ⏎ تاريخ الميلاد 04-11-1980. ⏎ راجع العيا` |
 
 ## Examples of false positives
 
 | Flagged as | Actually | Text |
 |---|---|---|
-| saudi_iqama | order | `Example.Com order 2064197110` |
-| credit_card | tracking | `Shipment 39506460298871 left the ` |
-| saudi_mobile | serial | `الرقم التسلسلي 055 579 4858 والرقم ال` |
-| saudi_national_id | order | `ment_failed order=1671519716 amount=98` |
-| saudi_mobile | order | `:05:59 INFO batch=0528300269 rows=1743` |
-| saudi_landline | order | `Order 0143659903 \| SKU PN-` |
-| saudi_mobile | ref12 | `2 9214 request_id=966572734624` |
+| credit_card | tracking | `Shipment 52007009170392 left the ` |
+| saudi_mobile | order | `اح. الرقم المرجعي 0590619227` |
+| saudi_iqama | order | ` استلام طلبكم رقم 2798030900. سيتم الت` |
+| saudi_national_id | order | ` البلوي رقم الطلب 1108692359 وصلني الي` |
+| saudi_landline | order | `:01:35 INFO batch=0147511507 rows=1422` |
 
 ## Method
 
@@ -270,8 +281,9 @@ Synthetic values, shown so the gaps are concrete.
   results are optimistic about text it does not resemble.
 - **Format mix is a judgement.** Use the per-format table, not the blended
   percentage, to predict behaviour on your own data.
-- **Names are drawn from short lists** of common given and family names.
-  Recall on rarer names will be lower than shown.
+- **Names are drawn from short lists.** The held-out list estimates behaviour
+  on names outside the lexicon, but both lists are small and were chosen by
+  the project. The share of real names the lexicon covers is not measured.
 - **A random order number can be a valid ID.** About one in ten random
   10-digit numbers starting with 1 or 2 passes the National ID checksum.
   Those appear here as false positives; in practice they cannot be told
