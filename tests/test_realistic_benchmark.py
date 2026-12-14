@@ -58,14 +58,14 @@ def test_every_type_and_every_template_slot_is_known():
 
 
 # --- floors -----------------------------------------------------------------
-@pytest.mark.parametrize("kind", ["iqama", "iban", "card", "email", "vat", "ip"])
+@pytest.mark.parametrize("kind", ["iqama", "iban", "card", "email", "vat", "cr", "ip"])
 def test_checksum_and_format_types_are_fully_protected(result, kind):
     assert rate(result, kind) == 1.0
 
 
 @pytest.mark.parametrize("kind, floor", [
     ("nid", 0.90), ("mobile", 0.85), ("landline", 0.88), ("mrn", 0.78),
-    ("cr", 0.48), ("name_ar", 0.52),
+    ("name_ar", 0.54),
 ])
 def test_recall_floors(result, kind, floor):
     assert rate(result, kind) >= floor, f"{kind} fell to {rate(result, kind):.3f}"
@@ -74,7 +74,7 @@ def test_recall_floors(result, kind, floor):
 def test_overall_floor_for_supported_types(result):
     supported = [t for t in realistic.ORDER if t not in UNSUPPORTED]
     total = realistic.totals(result, supported)
-    assert total["protected"] / total["total"] >= 0.82
+    assert total["protected"] / total["total"] >= 0.85
 
 
 def test_no_value_is_left_partly_exposed(result):
@@ -83,8 +83,8 @@ def test_no_value_is_left_partly_exposed(result):
 
 
 def test_false_positive_ceiling(result):
-    assert 1000 * result["false_positives"] / result["docs"] <= 60
-    assert result["true_positives"] / result["predictions"] >= 0.95
+    assert 1000 * result["false_positives"] / result["docs"] <= 15
+    assert result["true_positives"] / result["predictions"] >= 0.985
 
 
 def test_unsupported_types_are_reported_not_hidden(result):

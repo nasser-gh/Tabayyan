@@ -19,6 +19,16 @@ def _normalise_digits(text: str) -> str:
     return text.translate(_ARABIC_DIGITS)
 
 
+# Context labels must be whole words. Without these guards a short label
+# matches inside an unrelated word: "cr" in "description", "vat" in
+# "private", and the abbreviation "س.ت" in "استلام".
+_NOT_AFTER_LATIN = r"(?<![A-Za-z])"
+_NOT_BEFORE_LATIN = r"(?![A-Za-z])"
+_AR_LETTER = r"\u0621-\u064A"
+_NOT_AFTER_ARABIC = rf"(?<![{_AR_LETTER}])"
+_NOT_BEFORE_ARABIC = rf"(?![{_AR_LETTER}])"
+
+
 def _near(start: int, end: int, spans: list[tuple[int, int]], window: int = _CONTEXT_WINDOW) -> bool:
     """True if [start, end) is within `window` chars of any context span."""
     return any(abs(start - ke) <= window or abs(ks - end) <= window for ks, ke in spans)
@@ -73,7 +83,7 @@ class SaudiNationalIdDetector(Detector):
     # slice of a longer number (a card PAN written in fours).
     _grouped_context = re.compile(
         r"(?:national\s*id|\bid\b|identity|iqama|resident\s*permit"
-        r"|هوي[ةه]|[إا]قام[ةه]|السجل\s*المدني|رقم\s*وطني)",
+        r"|هوي[ةه]|[إا]قام[ةه]|(?:ال)?سجل\s*(?:ال)?مدني|رقم\s*وطني)",
         re.IGNORECASE,
     )
     _grouped = re.compile(r"(?<!\d)(?<!\d[ \-])([12](?:[ \-]?\d){9})(?![ \-]?\d)")
@@ -152,7 +162,15 @@ class SaudiMobileDetector(Detector):
 
 class SaudiCrDetector(Detector):
     name = "saudi_cr"
-    _context = re.compile(r"(?:C\.?R\.?|commercial\s+registration|سجل\s*تجاري|س\.?ت\.?)", re.IGNORECASE)
+    # "السجل التجاري" (with the article) is the usual written form. The
+    # abbreviation is accepted only as "س.ت", dot included, standing alone.
+    _context = re.compile(
+        rf"(?:{_NOT_AFTER_LATIN}C\.?R\.?{_NOT_BEFORE_LATIN}"
+        r"|commercial\s+regist(?:ration|er)"
+        r"|(?:ال)?سجل\s*(?:ال)?تجاري"
+        rf"|{_NOT_AFTER_ARABIC}س\.\s?ت\.?{_NOT_BEFORE_ARABIC})",
+        re.IGNORECASE,
+    )
     _number = re.compile(r"(?<!\d)(\d{10})(?!\d)")
 
     def detect(self, text: str) -> Iterable[Match]:
@@ -174,7 +192,7 @@ class SaudiCrDetector(Detector):
 class MedicalRecordNumberDetector(Detector):
     name = "medical_record_number"
     _pattern = re.compile(
-        r"(?:MRN|medical\s+record(?:\s+(?:no|number))?\.?"
+        rf"(?:{_NOT_AFTER_LATIN}MRN|medical\s+record(?:\s+(?:no|number))?\.?"
         r"|رقم\s*(?:ال)?(?:ملف|سجل)(?:\s*(?:ال)?طبي)?"
         r"|(?:ال)?سجل\s*(?:ال)?طبي)"
         r"\s*[:#\-]?\s*([A-Za-z0-9\-]{4,20})",
@@ -223,10 +241,25 @@ class SaudiVatDetector(Detector):
     """
     name = "saudi_vat"
     _context = re.compile(
-        r"(?:VAT|TRN|tax\s+(?:id|number|registration)|الرقم\s*الضريبي|ضريب)",
+        rf"(?:{_NOT_AFTER_LATIN}(?:VAT|TRN){_NOT_BEFORE_LATIN}"
+        r"|tax\s+(?:id|number|registration)|الرقم\s*الضريبي|ضريب)",
         re.IGNORECASE,
     )
     _number = re.compile(r"(?<!\d)(\d{15})(?!\d)")
+
+    @classmethod
+    def is_labelled_trn(cls, text: str, start: int, end: int) -> bool:
+        """True if text[start:end] is a 15-digit number of ZATCA shape (starts
+        and ends with 3) sitting next to a tax label.
+
+        Used by the card detector: one such number in ten also passes the
+        Luhn check, and the label says which of the two it is.
+        """
+        value = _normalise_digits(text[start:end])
+        if not (len(value) == 15 and value.isdigit() and value[0] == "3" and value[-1] == "3"):
+            return False
+        spans = [m.span() for m in cls._context.finditer(text)]
+        return _near(start, end, spans)
 
     def detect(self, text: str) -> Iterable[Match]:
         norm = _normalise_digits(text)

@@ -10,13 +10,13 @@ quoting a number.
 
 |  | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 84.8% | 41.1% |
+| Supported types: values fully protected | 87.0% | 41.1% |
 | Supported types: partially exposed | 0.0% | 0.0% |
-| Supported types: missed | 15.2% | 58.9% |
-| All types incl. unsupported: fully protected | 74.3% | 36.0% |
-| False positives per 1,000 documents | 50.0 | 35.0 |
-| Documents with at least one false positive | 5.0% | 3.5% |
-| Precision (detections that hit a real value) | 96.4% | 94.9% |
+| Supported types: missed | 13.0% | 58.9% |
+| All types incl. unsupported: fully protected | 76.3% | 36.0% |
+| False positives per 1,000 documents | 8.5 | 35.0 |
+| Documents with at least one false positive | 0.8% | 3.5% |
+| Precision (detections that hit a real value) | 99.4% | 94.9% |
 | Detections that also swallow surrounding text | 2.1% | 0.0% |
 
 *Supported types* are the ones Tabayyan claims to detect. *All types* adds
@@ -28,18 +28,18 @@ purpose, though they are a network identifier rather than personal data.
 
 | Type | Values | Protected | Partial | Missed | Protected % | Correct label % |
 |---|---:|---:|---:|---:|---:|---:|
-| nid | 722 | 664 | 0 | 58 | 92.0% | 92.0% |
+| nid | 722 | 679 | 0 | 43 | 94.0% | 94.0% |
 | iqama | 278 | 278 | 0 | 0 | 100.0% | 100.0% |
 | iban | 612 | 612 | 0 | 0 | 100.0% | 100.0% |
 | card | 221 | 221 | 0 | 0 | 100.0% | 100.0% |
 | mobile | 1448 | 1299 | 0 | 149 | 89.7% | 89.6% |
 | landline | 222 | 205 | 0 | 17 | 92.3% | 92.3% |
 | email | 611 | 611 | 0 | 0 | 100.0% | 100.0% |
-| vat | 222 | 222 | 0 | 0 | 100.0% | 90.1% |
-| cr | 222 | 123 | 0 | 99 | 55.4% | 45.0% |
+| vat | 222 | 222 | 0 | 0 | 100.0% | 100.0% |
+| cr | 222 | 222 | 0 | 0 | 100.0% | 89.6% |
 | mrn | 392 | 332 | 0 | 60 | 84.7% | 84.7% |
 | ip | 55 | 55 | 0 | 0 | 100.0% | 100.0% |
-| name_ar | 1336 | 753 | 0 | 583 | 56.4% | 56.4% |
+| name_ar | 1336 | 780 | 0 | 556 | 58.4% | 58.4% |
 | name_en *(unsupported)* | 556 | 0 | 0 | 556 | 0.0% | n/a |
 | dob *(unsupported)* | 335 | 0 | 0 | 335 | 0.0% | n/a |
 
@@ -51,8 +51,8 @@ caught.
 
 | Type | Format | Values | Protected % | Partial | Missed |
 |---|---|---:|---:|---:|---:|
-| nid | dashed_4_4_2 | 51 | 45.1% | 0 | 28 |
-| nid | grouped_4_4_2 | 63 | 52.4% | 0 | 30 |
+| nid | dashed_4_4_2 | 51 | 60.8% | 0 | 20 |
+| nid | grouped_4_4_2 | 63 | 63.5% | 0 | 23 |
 | nid | arabic_digits | 104 | 100.0% | 0 | 0 |
 | nid | contiguous | 504 | 100.0% | 0 | 0 |
 | iqama | arabic_digits | 42 | 100.0% | 0 | 0 |
@@ -92,8 +92,8 @@ caught.
 | email | plus tag | 53 | 100.0% | 0 | 0 |
 | vat | 15 digits | 193 | 100.0% | 0 | 0 |
 | vat | arabic digits | 29 | 100.0% | 0 | 0 |
-| cr | arabic digits | 38 | 50.0% | 0 | 19 |
-| cr | 10 digits | 184 | 56.5% | 0 | 80 |
+| cr | 10 digits | 184 | 100.0% | 0 | 0 |
+| cr | arabic digits | 38 | 100.0% | 0 | 0 |
 | mrn | File No. 483920 (no 'medical') | 23 | 0.0% | 0 | 23 |
 | mrn | ملف المريض رقم 483920 | 37 | 0.0% | 0 | 37 |
 | mrn | MRN 483920 | 69 | 100.0% | 0 | 0 |
@@ -103,9 +103,9 @@ caught.
 | mrn | رقم الملف الطبي (arabic digits) | 31 | 100.0% | 0 | 0 |
 | mrn | رقم الملف الطبي 483920 | 98 | 100.0% | 0 | 0 |
 | ip | private IPv4 | 55 | 100.0% | 0 | 0 |
-| name_ar | given only | 137 | 26.3% | 0 | 101 |
-| name_ar | given + family | 462 | 28.6% | 0 | 330 |
-| name_ar | given given family | 263 | 42.2% | 0 | 152 |
+| name_ar | given only | 137 | 30.7% | 0 | 95 |
+| name_ar | given + family | 462 | 32.0% | 0 | 314 |
+| name_ar | given given family | 263 | 44.1% | 0 | 147 |
 | name_ar | given bin given family | 247 | 100.0% | 0 | 0 |
 | name_ar | given bint given family | 140 | 100.0% | 0 | 0 |
 | name_ar | kunya (أبو/أم) | 87 | 100.0% | 0 | 0 |
@@ -126,7 +126,7 @@ caught.
 | Type | Context | Values | Protected % |
 |---|---|---:|---:|
 | nid | bare | 166 | 91.0% |
-| nid | labeled | 556 | 92.3% |
+| nid | labeled | 556 | 95.0% |
 | iqama | labeled | 278 | 100.0% |
 | iban | bare | 111 | 100.0% |
 | iban | labeled | 501 | 100.0% |
@@ -138,11 +138,11 @@ caught.
 | email | bare | 278 | 100.0% |
 | email | labeled | 333 | 100.0% |
 | vat | labeled | 222 | 100.0% |
-| cr | labeled | 222 | 55.4% |
+| cr | labeled | 222 | 100.0% |
 | mrn | labeled | 392 | 84.7% |
 | ip | labeled | 55 | 100.0% |
 | name_ar | bare | 501 | 39.9% |
-| name_ar | labeled | 835 | 66.2% |
+| name_ar | labeled | 835 | 69.5% |
 | name_en | bare | 222 | 0.0% |
 | name_en | labeled | 334 | 0.0% |
 | dob | labeled | 335 | 0.0% |
@@ -156,15 +156,15 @@ caught.
 | chat_ar | 1232 | 80.3% |
 | chat_en | 224 | 66.1% |
 | chat_mixed | 168 | 76.2% |
-| clinical_ar | 672 | 75.7% |
+| clinical_ar | 672 | 79.8% |
 | clinical_en | 392 | 51.8% |
 | clinical_mixed | 224 | 95.1% |
 | csv | 385 | 60.8% |
-| email_ar | 728 | 73.9% |
+| email_ar | 728 | 80.6% |
 | email_en | 728 | 67.4% |
-| hr_ar | 605 | 76.7% |
+| hr_ar | 605 | 79.2% |
 | hr_en | 165 | 63.6% |
-| invoice_ar | 110 | 54.5% |
+| invoice_ar | 110 | 100.0% |
 | invoice_en | 165 | 100.0% |
 | json | 330 | 70.3% |
 | log | 275 | 95.3% |
@@ -174,12 +174,11 @@ caught.
 
 ## False positives
 
-Tabayyan: 200 across 4000 documents. Naive regex: 140.
+Tabayyan: 34 across 4000 documents. Naive regex: 140.
 
 | What was flagged (non-personal value) | Tabayyan | Naive regex |
 |---|---:|---:|
-| order | 79 | 138 |
-| other text | 111 | 0 |
+| order | 24 | 138 |
 | tracking | 7 | 0 |
 | serial | 2 | 0 |
 | ref12 | 1 | 1 |
@@ -187,8 +186,6 @@ Tabayyan: 200 across 4000 documents. Naive regex: 140.
 
 | Flagged as (Tabayyan) | Count |
 |---|---:|
-| arabic_name | 111 |
-| saudi_cr | 55 |
 | saudi_national_id | 12 |
 | credit_card | 7 |
 | saudi_mobile | 7 |
@@ -202,7 +199,7 @@ past it. The value is protected, but ordinary words are redacted with it.
 
 | Flagged as | Count | Example (whole detected span) |
 |---|---:|---|
-| arabic_name | 114 | `عمر عبدالرحمن الزهراني يقول الطلبية` |
+| arabic_name | 116 | `عمر عبدالرحمن الزهراني يقول الطلبية` |
 
 ## Examples of what is missed
 
@@ -211,13 +208,11 @@ Synthetic values, shown so the gaps are concrete.
 | Type | Format | Outcome | Text |
 |---|---|---|---|
 | nid | grouped_4_4_2 | missed | `1055 0087 57` |
-| nid | dashed_4_4_2 | missed | `أن عبدالعزيز سجل مدني 1195-3918-24 يعمل لدينا ` |
+| nid | dashed_4_4_2 | missed | `ابشر، هويتي 1808-5560-86 وتاريخ ميلا` |
 | mobile | 5XXXXXXXX (no zero) | missed | ` 801253 ⏎ جوال المرافق: 539241968 ⏎ الموعد القا` |
 | mobile | 05X.XXX.XXXX (dots) | missed | `5 and callback number 058.163.5401. Case 15276` |
 | mobile | (+966) 5X XXX XXXX | missed | `ick it up, his mobile (+966) 50 400 7115` |
 | landline | (01X) XXX XXXX | missed | `lasiri@example.com أو (016) 161 5969 تحويلة 9813` |
-| cr | 10 digits | missed | `١٤٦١٧٥٣ ⏎ السجل التجاري 4030014613 ⏎ الإجمالي 84` |
-| cr | arabic digits | missed | `3128023 ⏎ السجل التجاري ١٠١٠٠٨٨٩٠٩ ⏎ الإجمالي 18` |
 | mrn | File No. 483920 (no 'medical') | missed | `: 1834728550 ⏎ File No. 689832 ⏎ Phone: 058 ` |
 | mrn | ملف المريض رقم 483920 | missed | `نبض 20 ⏎ ملف المريض رقم 413207` |
 | name_ar | given + family | missed | `جوال سعود السلمي هو 05875364` |
@@ -237,8 +232,6 @@ Synthetic values, shown so the gaps are concrete.
 
 | Flagged as | Actually | Text |
 |---|---|---|
-| saudi_cr | order | ` استلام طلبكم رقم 3826538453. سيتم الت` |
-| arabic_name | other text | `اسم المريضة: عبدالرحم` |
 | saudi_iqama | order | `Example.Com order 2064197110` |
 | credit_card | tracking | `Shipment 39506460298871 left the ` |
 | saudi_mobile | serial | `الرقم التسلسلي 055 579 4858 والرقم ال` |
@@ -272,6 +265,9 @@ Synthetic values, shown so the gaps are concrete.
 - **Same author.** The corpus and the detectors were written by the same
   project. Formats were fixed before the first run and misses were left in,
   but an independent corpus would be stronger evidence.
+- **It is a development set, not a held-out test.** Defects this corpus
+  exposed have been fixed and re-measured on the same corpus, so later
+  results are optimistic about text it does not resemble.
 - **Format mix is a judgement.** Use the per-format table, not the blended
   percentage, to predict behaviour on your own data.
 - **Names are drawn from short lists** of common given and family names.

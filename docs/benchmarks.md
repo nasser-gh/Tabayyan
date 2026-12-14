@@ -14,7 +14,7 @@ the way people type them and ordinary numbers mixed in. Recall and false
 positives are measured in the same text.
 
 This is the number to look at first, and it is not flattering: on supported
-types roughly 85% of values are fully protected, checksum-backed identifiers
+types roughly 87% of values are fully protected, checksum-backed identifiers
 and emails are at 100%, and Arabic names without a particle or trigger,
 unlabelled record numbers and some phone layouts are missed. English names and
 dates of birth are not detected at all. The report lists every format with its

@@ -1,6 +1,25 @@
 # Changelog
 
 ## Unreleased
+- **Fixes found by the realistic benchmark.** Five defects, each with a
+  regression test (`tests/test_benchmark_findings.py`):
+  - CR: the usual written form "السجل التجاري" (with the article) was not
+    recognised as a label, so most labelled CR numbers were missed.
+  - CR and VAT: short labels matched inside unrelated words ("ست" in
+    "استلام", "cr" in "description", "vat" in "private"), flagging order
+    numbers and other digits.
+  - Names: "د." fired at the end of any word ending in د before a full stop
+    ("أحد."), redacting ordinary text as a name.
+  - Names: feminine role words ("اسم المريضة") were captured as the name
+    itself; "اسم" now takes its prefixes and suffixes ("باسم", "اسمي")
+    explicitly and no longer matches inside longer words such as "قاسم".
+  - VAT: a labelled tax number that also passes the Luhn check was labelled a
+    credit card.
+
+  On the realistic benchmark, false positives fell from 50.0 to 8.5 per 1,000
+  documents, precision rose from 96.4% to 99.4%, and coverage of supported
+  types from 84.8% to 87.0% (CR 55% to 100%). These defects were found with
+  that corpus, so the gain on it overstates the gain on unseen text.
 - **Benchmark (realistic phrasing):** new `benchmarks/realistic.py` and
   `benchmarks/REALISTIC.md`. 4,000 synthetic documents in 21 genres with
   identifiers written the way people type them and ordinary numbers mixed in,

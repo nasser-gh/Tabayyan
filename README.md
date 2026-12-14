@@ -274,9 +274,9 @@ the way people type them:
 
 | 4,000 synthetic documents, 21 genres | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 84.8% | 41.1% |
-| All types, including ones not supported | 74.3% | 36.0% |
-| False positives per 1,000 documents | 50.0 | 35.0 |
+| Supported types: values fully protected | 87.0% | 41.1% |
+| All types, including ones not supported | 76.3% | 36.0% |
+| False positives per 1,000 documents | 8.5 | 35.0 |
 
 Checksum-backed identifiers and emails are fully covered. Arabic names without
 a particle or trigger, unlabelled record numbers and some phone layouts are
