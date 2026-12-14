@@ -50,6 +50,7 @@ _DISPLAY = {
     "saudi_border_number": "Border / Visa Number",
     "saudi_national_address": "National Address",
     "saudi_unified_number": "Unified Number (700)",
+    "credential": "Credential / secret",
     "medical_record_number": "Medical Record Number",
     "credit_card": "Credit Card",
     "email": "Email",

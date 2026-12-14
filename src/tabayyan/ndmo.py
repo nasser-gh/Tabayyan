@@ -56,6 +56,8 @@ CATEGORY_CLASSIFICATION: dict[Category, Classification] = {
     Category.FINANCIAL: Classification.CONFIDENTIAL,
     Category.CONTACT: Classification.CONFIDENTIAL,
     Category.PERSON: Classification.CONFIDENTIAL,
+    # Not personal data, but never public: a leaked credential grants access.
+    Category.CREDENTIAL: Classification.CONFIDENTIAL,
     Category.ORGANISATION: Classification.PUBLIC,
     Category.NETWORK: Classification.PUBLIC,
     Category.THREAT: Classification.PUBLIC,

@@ -15,8 +15,15 @@ class EmailDetector(Detector):
     name = "email"
     _pattern = re.compile(r"(?<![A-Za-z0-9._%+\-])[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 
+    # "scheme://user:password@host" is not an email address, though the end
+    # of it looks like one. Reading it as an email would also leave the first
+    # part of the password in the clear next to the redacted remainder.
+    _url_userinfo = re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*://[^\s/@]*$")
+
     def detect(self, text: str) -> Iterable[Match]:
         for m in self._pattern.finditer(text):
+            if self._url_userinfo.search(text, max(0, m.start() - 256), m.start()):
+                continue
             yield Match(EntityType.EMAIL, Category.CONTACT, Confidence.MEDIUM,
                         m.start(), m.end(), m.group(0), self.name)
 
