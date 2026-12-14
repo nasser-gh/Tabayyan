@@ -8,6 +8,7 @@ from typing import Iterable
 from ..checksums import luhn_is_valid
 from ..entities import Category, Confidence, EntityType, Match
 from .base import Detector
+from .saudi import SaudiVatDetector
 
 
 class EmailDetector(Detector):
@@ -28,6 +29,9 @@ class CreditCardDetector(Detector):
         for m in self._pattern.finditer(text):
             digits = re.sub(r"[ \-]", "", m.group(0))
             if not (13 <= len(digits) <= 19) or not luhn_is_valid(digits):
+                continue
+            # A labelled tax number that happens to pass Luhn is a tax number.
+            if len(digits) == 15 and SaudiVatDetector.is_labelled_trn(text, m.start(), m.end()):
                 continue
             yield Match(EntityType.CREDIT_CARD, Category.FINANCIAL, Confidence.HIGH,
                         m.start(), m.end(), digits, self.name, "Luhn-valid")

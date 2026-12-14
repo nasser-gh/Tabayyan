@@ -32,14 +32,24 @@ _STOPWORDS = {
     "المستشفى", "العيادة", "القسم", "الموعد", "الملف", "السجل",
     "المريض", "المراجع", "الموظف", "السيد", "السيدة", "الدكتور",
     "الدكتورة", "الطبيب", "طبيب", "اسم",
+    "المريضة", "المراجعة", "الموظفة", "الطبيبة", "طبيبة",
+    "الاسم", "باسم", "واسم", "اسمه", "اسمها", "اسمي", "اسمك",
     "الهوية", "الإقامة", "الاقامة", "الآيبان", "الايبان", "الجوال",
     "الرقم", "رقم", "الحساب", "العنوان", "التاريخ", "الجنسية",
 }
 
+# Triggers must stand alone. Without the guards "د." (Dr.) fires on the end of
+# any word that finishes with د before a full stop ("أحد."), and "name" fires
+# inside "username". Feminine forms are listed with the masculine ones;
+# otherwise "اسم المريضة" captures "المريضة" itself as the name. "اسم" takes
+# its ordinary prefixes and suffixes ("باسم", "الاسم", "اسمي") explicitly,
+# rather than by matching inside longer words such as the name "قاسم".
 _TRIGGER = re.compile(
-    rf"(?:اسم\s*(?:المريض|المراجع|الموظف)?|المريض|المراجع|السيد(?:ة)?|"
-    rf"الدكتور(?:ة)?|د\.\s*|طبيب|الطبيب|patient\s+name|name)\s*[:：\-]?\s*"
+    rf"(?:(?<![{_AR}])(?:(?:[وبل]|ال)?[اإ]سم(?:ه|ها|ي|ك)?\s*(?:المريض(?:ة)?|المراجع(?:ة)?|الموظف(?:ة)?)?|المريض(?:ة)?|"
+    rf"المراجع(?:ة)?|السيد(?:ة)?|الدكتور(?:ة)?|د\.\s*|طبيب(?:ة)?|الطبيب(?:ة)?)"
+    rf"|(?<![A-Za-z])(?:patient\s+name|name))\s*[:：\-]?\s*"
     rf"((?:{_AR_TOKEN}\s+){{0,3}}{_AR_TOKEN})",
+    re.IGNORECASE,
 )
 
 _PARTICLE_RUN = re.compile(
