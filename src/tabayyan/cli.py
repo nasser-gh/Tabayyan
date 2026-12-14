@@ -3,6 +3,9 @@
 Commands:
   tabayyan scan    [paths...]  detect entities, print findings
   tabayyan redact  [paths...]  detect + redact, print sanitised text
+  tabayyan domains [paths...]  detect lookalike / homoglyph domains
+  tabayyan policy  FILE        validate a residency policy, explain a destination
+  tabayyan report  AUDIT.jsonl summarise an audit trail as an evidence report
 
 Reads stdin when no path is given or path is '-'. Supports batch over
 files and directories.
@@ -205,6 +208,79 @@ def _cmd_domains(args) -> int:
     return (1 if found_any else 0) if args.fail_on_find else 0
 
 
+def _cmd_policy(args: argparse.Namespace) -> int:
+    from .policy import PolicyError, ResidencyPolicy
+
+    try:
+        policy = ResidencyPolicy.from_file(args.file)
+    except OSError as exc:
+        _input_error(args.file, exc)
+        return 2
+    except PolicyError as exc:
+        print(f"tabayyan: invalid policy '{args.file}': {exc}", file=sys.stderr)
+        return 2
+
+    resolutions = []
+    for destination in args.destination or []:
+        res = policy.resolve(destination)
+        decision = policy.evaluate(destination)
+        resolutions.append({
+            "destination": destination, "host": res.host, "location": res.location,
+            "declared": res.destination.name if res.destination else None,
+            "jurisdiction": res.jurisdiction, "known": res.known,
+            "transfer_basis": decision.transfer_basis,
+            # What the policy does to a payload with no detected data. Rules
+            # that depend on the data only show up at run time.
+            "action_without_data": decision.action,
+            "rule_without_data": decision.rule,
+        })
+
+    if args.json:
+        json.dump({"policy_id": policy.policy_id, "policy": policy.to_dict(),
+                   "resolutions": resolutions}, sys.stdout, ensure_ascii=False, indent=2)
+        sys.stdout.write("\n")
+        return 0
+
+    label = " ".join(x for x in (policy.name, policy.version) if x) or "(unnamed)"
+    print(f"policy {label}  id={policy.policy_id}  valid")
+    print(f"home={policy.home}  default_action={policy.default_action}  "
+          f"unknown_destination={policy.unknown_destination}  trust_sa_tld={policy.trust_sa_tld}")
+    print(f"destinations ({len(policy.destinations)}):")
+    for d in policy.destinations:
+        where = "inside" if d.jurisdiction == policy.home else "outside"
+        basis = f"  basis: {d.transfer_basis}" if d.transfer_basis else ""
+        print(f"  {d.name}\t{d.jurisdiction} ({where})\t{', '.join(d.hosts)}{basis}")
+    print(f"rules ({len(policy.rules)}), first match wins:")
+    for i, r in enumerate(policy.rules, 1):
+        print(f"  {i}. {r.name} -> {r.action}")
+    for r in resolutions:
+        declared = r["declared"] or ("trusted .sa host" if r["known"] else "NOT DECLARED")
+        print(f"{r['destination']}: host={r['host']}  {r['location']}  "
+              f"jurisdiction={r['jurisdiction'] or '?'}  [{declared}]  "
+              f"no-data action={r['action_without_data']}"
+              + (f" (rule {r['rule_without_data']})" if r["rule_without_data"] else ""))
+    return 0
+
+
+def _cmd_report(args: argparse.Namespace) -> int:
+    from .report import load_audit, render_markdown, summarize
+
+    try:
+        summary = summarize(load_audit(args.file))
+    except OSError as exc:
+        _input_error(args.file, exc)
+        return 2
+    except ValueError as exc:
+        print(f"tabayyan: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        json.dump(summary, sys.stdout, ensure_ascii=False, indent=2)
+        sys.stdout.write("\n")
+    else:
+        sys.stdout.write(render_markdown(summary))
+    return 0
+
+
 def _add_common_filters(p: argparse.ArgumentParser) -> None:
     p.add_argument("paths", nargs="*", help="files/dirs, or '-' for stdin")
     p.add_argument("--min-confidence", choices=["low", "medium", "high"],
@@ -245,6 +321,18 @@ def build_parser() -> argparse.ArgumentParser:
     pd.add_argument("--fail-on-find", action="store_true",
                     help="exit 1 if any suspicious domain is found")
     pd.set_defaults(func=_cmd_domains)
+
+    pp = sub.add_parser("policy", help="validate a residency policy file")
+    pp.add_argument("file", help="residency policy JSON file")
+    pp.add_argument("--destination", "-d", action="append", metavar="URL",
+                    help="show how this URL or host resolves (repeatable)")
+    pp.add_argument("--json", action="store_true", help="emit JSON")
+    pp.set_defaults(func=_cmd_policy)
+
+    prp = sub.add_parser("report", help="summarise an audit trail (JSONL) as evidence")
+    prp.add_argument("file", help="audit JSONL file written by AuditLog")
+    prp.add_argument("--json", action="store_true", help="emit JSON instead of Markdown")
+    prp.set_defaults(func=_cmd_report)
     return parser
 
 

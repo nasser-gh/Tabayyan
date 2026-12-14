@@ -303,6 +303,34 @@ Wrap **any** LLM client — OpenAI/Azure or Anthropic, auto-detected — with
 `guard.wrap(client, destination=...)`, then call `.create(...)`; PII is redacted
 before the request leaves. See [docs/middleware.md](docs/middleware.md).
 
+### Residency policy (experimental)
+
+A `.sa` host name is a convenience, not evidence of where an endpoint is
+hosted. Declare your endpoints and rules in a JSON policy instead: which
+jurisdiction each endpoint is in, what may go there, and in what form.
+
+```python
+from tabayyan import AuditLog, Guard
+from tabayyan.policy import ResidencyPolicy
+
+policy = ResidencyPolicy.from_file("examples/residency-policy.json")
+guard = Guard(policy=policy, audit=AuditLog(path="audit.jsonl"))
+
+pr = guard.protect("MRN: A1234", destination="https://contoso.openai.azure.com")
+pr.blocked            # True: health data may not leave the Kingdom
+pr.audit.policy_rule  # "health-stays-in-kingdom"
+```
+
+```bash
+tabayyan policy examples/residency-policy.json -d api.openai.com   # validate, explain
+tabayyan report audit.jsonl                                        # evidence report
+```
+
+Undeclared hosts fail closed, every decision names the rule and policy version
+that made it, and the report is counts only. Tabayyan does not verify where a
+host is and does not judge whether a transfer is lawful: both are your
+declarations. See [docs/residency-policy.md](docs/residency-policy.md).
+
 ## Use it inside Presidio
 
 Already on Microsoft Presidio? Add Tabayyan's validated Saudi/Arabic

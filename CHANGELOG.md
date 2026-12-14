@@ -1,6 +1,17 @@
 # Changelog
 
 ## Unreleased
+- **Residency policy engine (experimental):** `Guard(policy=...)` accepts a
+  declarative `tabayyan.policy.ResidencyPolicy` loaded from JSON. Endpoints
+  are declared with their jurisdiction instead of being inferred from a `.sa`
+  host name, ordered rules decide `allow` / `redact` / `block` on location,
+  data category, entity type, NDMO classification and transfer basis, and
+  undeclared hosts fail closed. Audit records gain `policy_id`, `policy_rule`,
+  `destination_name`, `destination_jurisdiction`, `known_destination` and
+  `transfer_basis`. New commands: `tabayyan policy FILE` (validate, explain a
+  destination) and `tabayyan report AUDIT.jsonl` (evidence report, counts
+  only). Behaviour without a policy is unchanged. See
+  [docs/residency-policy.md](docs/residency-policy.md) and ADR 0007.
 
 ## 0.11.0
 Version numbers 0.9.x and 0.10.x are intentionally skipped, so that releases
