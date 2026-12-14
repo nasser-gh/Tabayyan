@@ -32,6 +32,10 @@ host in `in_kingdom_hosts`. Until your in-Kingdom endpoint is live, external
 endpoints (e.g. `*.openai.azure.com`) are flagged — exactly the evidence trail
 a reviewer expects for a conditional cloud-AI pilot.
 
+For anything beyond that heuristic, declare your endpoints and rules in a
+[residency policy](residency-policy.md): a `.sa` host name is a convenience,
+not evidence of where an endpoint is hosted.
+
 ## Blocking
 
 ```python

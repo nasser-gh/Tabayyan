@@ -1,0 +1,50 @@
+{
+  "name": "llm-residency",
+  "version": "2026-12",
+  "home": "SA",
+  "trust_sa_tld": false,
+  "unknown_destination": "block",
+  "default_action": "redact",
+  "destinations": [
+    {
+      "name": "in-kingdom-llm",
+      "hosts": ["llm.example.sa"],
+      "jurisdiction": "SA",
+      "evidence": "Hosting attestation HA-2026-014"
+    },
+    {
+      "name": "cloud-llm",
+      "hosts": ["contoso.openai.azure.com"],
+      "jurisdiction": "SE",
+      "transfer_basis": "Transfer risk assessment TA-2026-003",
+      "evidence": "Cloud contract C-118, data-location clause 7.2"
+    },
+    {
+      "name": "vendor-sandbox",
+      "hosts": ["*.sandbox.example.com"],
+      "jurisdiction": "US"
+    }
+  ],
+  "rules": [
+    {
+      "name": "health-stays-in-kingdom",
+      "when": {"location": "outside", "categories": ["sensitive_health"]},
+      "action": "block"
+    },
+    {
+      "name": "secret-stays-in-kingdom",
+      "when": {"location": "outside", "min_classification": "secret"},
+      "action": "block"
+    },
+    {
+      "name": "no-personal-data-without-transfer-basis",
+      "when": {"location": "outside", "personal_data": true, "has_transfer_basis": false},
+      "action": "block"
+    },
+    {
+      "name": "in-kingdom-may-receive-clear-text",
+      "when": {"destinations": ["in-kingdom-llm"]},
+      "action": "allow"
+    }
+  ]
+}

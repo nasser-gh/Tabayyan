@@ -70,7 +70,11 @@ note) without waiting for a MAJOR bump:
   offset-mapping object;
 - the NDMO default mapping `tabayyan.ndmo.CATEGORY_CLASSIFICATION` (levels may
   be re-tuned);
-- the Presidio recognizer entity names.
+- the Presidio recognizer entity names;
+- the residency policy engine: the policy file schema, `tabayyan.policy`
+  (`ResidencyPolicy`, `PolicyDecision`, …), `tabayyan.report`, the
+  `Guard(policy=...)` parameter, the policy fields on `AuditRecord`, and the
+  `tabayyan policy` / `tabayyan report` commands.
 
 ### Internal — no stability guarantee
 

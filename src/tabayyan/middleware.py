@@ -14,6 +14,11 @@ AND the destination endpoint is not in-Kingdom, the call is flagged as a
 cross-border transfer event. "In-Kingdom" is determined by a `.sa` host or
 an explicit allowlist you configure — until your in-Kingdom endpoint is
 live, external endpoints (e.g. *.openai.azure.com) are flagged.
+
+For anything beyond that heuristic, pass a `ResidencyPolicy` (see
+`tabayyan.policy`): destinations are then declared explicitly with their
+jurisdiction, ordered rules decide allow / redact / block, and each audit
+record names the rule and policy that decided.
 """
 from __future__ import annotations
 
@@ -24,31 +29,27 @@ import warnings
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Callable, Iterable, Sequence
-from urllib.parse import urlparse
 
 from .engine import DetectionEngine
 from .entities import Category, Match
 from .ndmo import classification_summary, classify
+from .policy import PERSONAL_CATEGORIES as _PERSONAL_CATEGORIES
+from .policy import ResidencyPolicy, host_of
 from .redaction import RedactionMode, RedactionResult, redact, restore
 
-_PERSONAL_CATEGORIES = {
-    Category.NATIONAL_IDENTIFIER, Category.FINANCIAL, Category.CONTACT,
-    Category.SENSITIVE_HEALTH, Category.PERSON,
-}
-
-
-def host_of(destination: str | None) -> str | None:
-    if not destination:
+def _host_for_audit(destination: str | None) -> str | None:
+    try:
+        return host_of(destination)
+    except ValueError:
         return None
-    if "://" not in destination:
-        destination = "//" + destination
-    host = urlparse(destination).hostname
-    return host.lower() if host else None
 
 
 def is_in_kingdom(destination: str | None, allowlist: Sequence[str] = ()) -> bool | None:
     """True/False/None(unknown). A `.sa` host or an allowlisted host is in-Kingdom."""
-    host = host_of(destination)
+    try:
+        host = host_of(destination)
+    except ValueError:
+        return False  # unparseable destination: never assume it is in-Kingdom
     if host is None:
         return None
     if host.endswith(".sa") or host == "sa":
@@ -76,6 +77,13 @@ class AuditRecord:
     data_classification: str | None = None   # highest NDMO level present
     classification_summary: dict = field(default_factory=dict)  # level -> count
     values: list | None = None      # raw values, only if explicitly enabled
+    # Set only when the Guard runs with a ResidencyPolicy.
+    policy_id: str | None = None             # fingerprint of the deciding policy
+    policy_rule: str | None = None           # rule that decided; None = default action
+    destination_name: str | None = None      # declared destination, if matched
+    destination_jurisdiction: str | None = None
+    known_destination: bool | None = None    # False = host not declared in the policy
+    transfer_basis: str | None = None        # as declared for the destination
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False)
@@ -123,6 +131,12 @@ class Guard:
         call is blocked (action='block', text not forwarded).
     block_cross_border: block (instead of redact) when a cross-border
         transfer of personal data would occur.
+    policy: a `tabayyan.policy.ResidencyPolicy`. When given, the policy
+        decides where a destination sits (replacing the `.sa` / allowlist
+        heuristic, so `in_kingdom_hosts` is ignored) and whether a payload is
+        allowed, redacted or blocked. `block_categories` and
+        `block_cross_border` still apply on top: any of them can block, none
+        can loosen a block.
     """
 
     def __init__(
@@ -135,6 +149,7 @@ class Guard:
         audit: AuditLog | None = None,
         record_values: bool = False,
         salt: str = "",
+        policy: ResidencyPolicy | None = None,
     ) -> None:
         self.engine = engine or DetectionEngine()
         self.mode = RedactionMode(mode)
@@ -144,6 +159,7 @@ class Guard:
         self.audit = audit
         self.record_values = record_values
         self.salt = salt
+        self.policy = policy
 
     def inspect(self, text: str) -> list[Match]:
         return self.engine.scan(text)
@@ -154,10 +170,21 @@ class Guard:
         personal = bool(categories & _PERSONAL_CATEGORIES)
         health = Category.SENSITIVE_HEALTH in categories
 
-        in_kingdom = is_in_kingdom(destination, self.in_kingdom_hosts)
-        cross_border = bool(personal and in_kingdom is not True and destination is not None)
+        decision = self.policy.evaluate(destination, matches) if self.policy else None
+        if decision is not None:
+            in_kingdom = {"inside": True, "outside": False}.get(decision.location)
+            cross_border = bool(personal and decision.location == "outside")
+        else:
+            in_kingdom = is_in_kingdom(destination, self.in_kingdom_hosts)
+            cross_border = bool(personal and in_kingdom is not True and destination is not None)
 
         block = bool(self.block_categories & categories) or (cross_border and self.block_cross_border)
+        if decision is not None and decision.action == "block":
+            block = True
+        # "allow" is an explicit policy decision to forward the text as-is
+        # (typically to an in-Kingdom endpoint). Without a policy, detected
+        # data is always redacted.
+        pass_through = decision is not None and decision.action == "allow"
 
         vault: dict = {}
         if block:
@@ -168,7 +195,7 @@ class Guard:
             out_text = redact(text, matches, RedactionMode.MASK).text if matches else text
             action = "block"
             redacted = False
-        elif matches:
+        elif matches and not pass_through:
             result: RedactionResult = redact(text, matches, self.mode, salt=self.salt)
             out_text = result.text
             vault = result.vault
@@ -182,7 +209,7 @@ class Guard:
         rec = AuditRecord(
             timestamp=datetime.now(timezone.utc).isoformat(),
             destination=destination,
-            destination_host=host_of(destination),
+            destination_host=_host_for_audit(destination),
             in_kingdom=in_kingdom,
             cross_border_transfer=cross_border,
             action=action,
@@ -196,6 +223,13 @@ class Guard:
             classification_summary=classification_summary(matches),
             values=[m.value for m in matches] if self.record_values else None,
         )
+        if decision is not None:
+            rec.policy_id = decision.policy_id
+            rec.policy_rule = decision.rule
+            rec.destination_name = decision.destination_name
+            rec.destination_jurisdiction = decision.jurisdiction
+            rec.known_destination = decision.known_destination if destination else None
+            rec.transfer_basis = decision.transfer_basis
         if self.audit:
             self.audit.record(rec)
         return ProtectResult(text=out_text, audit=rec, blocked=block, vault=vault, matches=matches)
@@ -340,9 +374,11 @@ class Guard:
                 if blocked:
                     cats = sorted({c for a in audits for c in a.category_summary})
                     cb = any(a.cross_border_transfer for a in audits)
+                    rules = sorted({a.policy_rule for a in audits if a.blocked and a.policy_rule})
                     raise PermissionError(
                         f"tabayyan Guard blocked a {'cross-border ' if cb else ''}"
                         f"message containing {cats}"
+                        + (f" (policy rule: {', '.join(rules)})" if rules else "")
                     )
                 resp = adapter.invoke(client, kwargs)
                 if (restore_response and guard.mode is RedactionMode.TOKENIZE
