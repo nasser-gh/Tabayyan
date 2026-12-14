@@ -4,8 +4,11 @@
 
 ## 0.12.0
 Two additions, both opt-in and both experimental (see
-[docs/api-stability.md](docs/api-stability.md)). Nothing changes for existing
-code that does not pass `policy=` or `guard_response=`.
+[docs/api-stability.md](docs/api-stability.md)). For existing code that
+does not pass `policy=` or `guard_response=`, behaviour is the same with two
+visible differences: audit records carry new fields (`direction`, and the
+policy fields as `null`), and a malformed destination URL is now treated as
+not in-Kingdom instead of raising.
 
 - **Reply protection (experimental):** the Guard can now check what the model
   sends back. `Guard.protect_response(text)` scans reply text, and
