@@ -6,6 +6,7 @@ tabayyan redact <paths|-> --mode mask|remove|hash|partial
 tabayyan domains <paths|-> --watchlist domains.txt
 tabayyan policy residency-policy.json [-d URL ...]   # validate, explain a destination
 tabayyan report audit.jsonl [--json]                 # audit evidence report
+tabayyan verify audit.jsonl [--key-env VAR] [--expect-head HASH]   # check a chained audit
 ```
 
 Common filters: `--min-confidence {low,medium,high}`, `--only TYPE...`,

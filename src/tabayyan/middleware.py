@@ -25,11 +25,17 @@ from __future__ import annotations
 import json
 import os
 import threading
+
+try:                      # POSIX only; on Windows the chain relies on the in-process lock
+    import fcntl
+except ImportError:       # pragma: no cover
+    fcntl = None
 import warnings
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Callable, Iterable, Sequence
 
+from .audit_chain import CHAIN_FIELDS, GENESIS, as_key, seal, tail_state
 from .engine import DetectionEngine
 from .entities import Category, Match
 from .ndmo import classification_summary, classify
@@ -86,9 +92,22 @@ class AuditRecord:
     transfer_basis: str | None = None        # as declared for the destination
     # "request": text going to the endpoint. "response": text it sent back.
     direction: str = "request"
+    # Set only by a chained AuditLog (see tabayyan.audit_chain).
+    chain_seq: int | None = None
+    chain_prev: str | None = None
+    chain_alg: str | None = None
+    chain_hash: str | None = None
+
+    def to_dict(self) -> dict:
+        """The record as a dict. Chain fields appear only on chained records."""
+        data = asdict(self)
+        if self.chain_hash is None:
+            for name in CHAIN_FIELDS:
+                data.pop(name, None)
+        return data
 
     def to_json(self) -> str:
-        return json.dumps(asdict(self), ensure_ascii=False)
+        return json.dumps(self.to_dict(), ensure_ascii=False)
 
 
 @dataclass
@@ -106,22 +125,70 @@ class AuditLog:
     The file is created owner-only (0600) on POSIX; on Windows restrict the
     containing directory instead. Writes are serialized within one process.
     Use one writer process per audit file.
+
+    chain: make the trail tamper-evident. Each record then carries a sequence
+        number and the hash of the record before it, so an edited, removed,
+        inserted or reordered record is detectable with
+        `tabayyan.audit_chain.verify` or `tabayyan verify`.
+    chain_key: secret for an HMAC chain. Without it, someone who can write the
+        file can recompute the chain after editing it; with a key kept away
+        from the log they cannot. Implies `chain=True`.
+
+    A chained log continues an existing chained file. It refuses to append to
+    a file whose last record is not chained. On POSIX each append takes an
+    exclusive file lock, so several processes may share one chained file.
+    See `tabayyan.audit_chain` for exactly what the chain does and does not
+    prove, in particular that removing records from the end is only
+    detectable against a head hash you stored elsewhere (`AuditLog.head`).
     """
 
-    def __init__(self, path: str | None = None, sink: Callable[[AuditRecord], None] | None = None):
+    def __init__(self, path: str | None = None, sink: Callable[[AuditRecord], None] | None = None,
+                 chain: bool = False, chain_key: "str | bytes | None" = None):
         self.path = path
         self.sink = sink
         self.records: list[AuditRecord] = []
         self._lock = threading.Lock()
+        self._chain_key = as_key(chain_key)
+        self.chain = bool(chain or self._chain_key)
+        self._seq = 0
+        self._head = GENESIS
+
+    @property
+    def head(self) -> str:
+        """Hash of the last record this log wrote (64 zeros before the first).
+
+        Store it somewhere the log writer cannot reach to make truncation of
+        the file detectable: `verify(path, expect_head=...)`.
+        """
+        return self._head
+
+    def _seal(self, rec: AuditRecord, seq: int, prev: str) -> str:
+        sealed = seal(rec.to_dict(), seq, prev, self._chain_key)
+        for name in CHAIN_FIELDS:
+            setattr(rec, name, sealed[name])
+        self._seq, self._head = seq, sealed["chain_hash"]
+        return json.dumps(sealed, ensure_ascii=False) + "\n"
 
     def record(self, rec: AuditRecord) -> None:
-        line = rec.to_json() + "\n"
         with self._lock:
+            if not self.chain:
+                if self.path:
+                    fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+                    with os.fdopen(fd, "a", encoding="utf-8") as fh:
+                        fh.write(rec.to_json() + "\n")
+            elif self.path:
+                # Read the current tail and append under one exclusive lock,
+                # so the chain stays intact with more than one writer.
+                fd = os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_APPEND, 0o600)
+                with os.fdopen(fd, "r+b") as fh:
+                    if fcntl is not None:
+                        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+                    seq, prev = tail_state(fh)
+                    fh.seek(0, 2)
+                    fh.write(self._seal(rec, seq + 1, prev).encode("utf-8"))
+            else:
+                self._seal(rec, self._seq + 1, self._head)
             self.records.append(rec)
-            if self.path:
-                fd = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-                with os.fdopen(fd, "a", encoding="utf-8") as fh:
-                    fh.write(line)
         if self.sink:
             self.sink(rec)
 

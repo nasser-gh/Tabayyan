@@ -6,6 +6,7 @@ Commands:
   tabayyan domains [paths...]  detect lookalike / homoglyph domains
   tabayyan policy  FILE        validate a residency policy, explain a destination
   tabayyan report  AUDIT.jsonl summarise an audit trail as an evidence report
+  tabayyan verify  AUDIT.jsonl check a hash-chained audit trail for tampering
 
 Reads stdin when no path is given or path is '-'. Supports batch over
 files and directories.
@@ -283,6 +284,36 @@ def _cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_verify(args: argparse.Namespace) -> int:
+    import os
+
+    from .audit_chain import verify
+
+    key = None
+    if args.key_env:
+        key = os.environ.get(args.key_env)
+        if not key:
+            print(f"tabayyan: environment variable {args.key_env} is not set", file=sys.stderr)
+            return 2
+    try:
+        result = verify(args.file, key=key, expect_head=args.expect_head)
+    except OSError as exc:
+        _input_error(args.file, exc)
+        return 2
+    if args.json:
+        json.dump({"ok": result.ok, "records": result.records, "head": result.head,
+                   "line": result.line, "error": result.error}, sys.stdout, indent=2)
+        sys.stdout.write("\n")
+    elif result.ok:
+        print(f"OK  {result.records} records, chain intact")
+        print(f"head {result.head}")
+    else:
+        where = f"line {result.line}: " if result.line else ""
+        print(f"FAILED  {where}{result.error}")
+        print(f"{result.records} records verified before the failure")
+    return 0 if result.ok else 1
+
+
 def _add_common_filters(p: argparse.ArgumentParser) -> None:
     p.add_argument("paths", nargs="*", help="files/dirs, or '-' for stdin")
     p.add_argument("--min-confidence", choices=["low", "medium", "high"],
@@ -335,6 +366,15 @@ def build_parser() -> argparse.ArgumentParser:
     prp.add_argument("file", help="audit JSONL file written by AuditLog")
     prp.add_argument("--json", action="store_true", help="emit JSON instead of Markdown")
     prp.set_defaults(func=_cmd_report)
+
+    pv = sub.add_parser("verify", help="check a hash-chained audit trail for tampering")
+    pv.add_argument("file", help="audit JSONL file written by AuditLog(chain=True)")
+    pv.add_argument("--key-env", metavar="VAR",
+                    help="name of the environment variable holding the HMAC chain key")
+    pv.add_argument("--expect-head", metavar="HASH",
+                    help="head hash recorded elsewhere; detects records removed from the end")
+    pv.add_argument("--json", action="store_true", help="emit JSON")
+    pv.set_defaults(func=_cmd_verify)
     return parser
 
 

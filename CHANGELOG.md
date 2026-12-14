@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Tamper-evident audit (experimental):** `AuditLog(chain=True)` writes a
+  hash chain: each record carries a sequence number and the hash of the one
+  before it. `tabayyan verify audit.jsonl` (or `tabayyan.audit_chain.verify`)
+  reports the first edited, removed, inserted or reordered record. With
+  `chain_key=` the chain is an HMAC that cannot be recomputed without the
+  key. `AuditLog.head` and `--expect-head` make truncation detectable against
+  a hash stored elsewhere. Unchained logs are unchanged.
 
 ## 0.12.1
 Detection fixes and a new benchmark. No API changes.
