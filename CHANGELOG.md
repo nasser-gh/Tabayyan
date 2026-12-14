@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.14.1
 - **Half-redacted names:** when the family name is in the name list and the
   given name is not ("مرزوق القرني", "ثامر فلاح الزهراني"), the detector used
   to cover only the family name and leave the given name visible. It now looks
