@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+
+## 0.16.2
+Performance only. What is detected does not change.
+
 - **Speed:** scanning is about three times faster, with no change in what is
   detected. On one machine, single-threaded: `benchmarks/perf.py` goes from
   0.6 to 1.7 MB/s, long Arabic text from 0.2 to 0.8 MB/s, source code from
