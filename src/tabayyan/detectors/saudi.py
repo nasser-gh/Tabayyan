@@ -6,7 +6,7 @@ from typing import Iterable
 
 from ..checksums import iban_mod97_is_valid, saudi_id_is_valid
 from ..entities import Category, Confidence, EntityType, Match
-from .base import Detector
+from .base import Detector, case_insensitive as _ci
 
 _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 
@@ -15,7 +15,14 @@ _ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 _CONTEXT_WINDOW = 40
 
 
+_HAS_ARABIC_DIGIT = re.compile("[٠-٩]")
+
+
 def _normalise_digits(text: str) -> str:
+    # The engine has usually folded these digits already; translating a long
+    # text again in every detector costs more than looking for one first.
+    if text.isascii() or not _HAS_ARABIC_DIGIT.search(text):
+        return text
     return text.translate(_ARABIC_DIGITS)
 
 
@@ -81,12 +88,11 @@ def _dotted_run_continues(text: str, start: int, end: int) -> bool:
 
 
 # Words that say the number beside them is a phone number.
-_PHONE_CONTEXT = re.compile(
+_PHONE_CONTEXT = _ci(
     rf"(?:{_NOT_AFTER_LATIN}(?:mobile|cell(?:phone)?|phone|tel(?:ephone)?|whats\s?app|call(?:back)?)"
     rf"{_NOT_BEFORE_LATIN}"
-    r"|جوال|موبايل|هاتف|تلفون|تليفون|اتصال|[إا]تصل|تواصل|واتس)",
-    re.IGNORECASE,
-)
+    r"|جوال|موبايل|هاتف|تلفون|تليفون|اتصال|[إا]تصل|تواصل|واتس)"
+    )
 
 
 def _label_before(text: str, start: int, spans: list, window: int = _CONTEXT_WINDOW) -> bool:
@@ -105,11 +111,10 @@ class SaudiNationalIdDetector(Detector):
     # are accepted only next to an ID label. Boundaries are also stricter
     # than the contiguous form: a digit group on either side means this is a
     # slice of a longer number (a card PAN written in fours).
-    _grouped_context = re.compile(
+    _grouped_context = _ci(
         r"(?:national[\s_]*id|\bid\b|(?<![A-Za-z])nid(?![A-Za-z])|id[\s_]*(?:number|no)\b|identity|iqama"
         r"|resident\s*permit"
-        r"|هوي[ةه]|[إا]قام[ةه]|(?:ال)?سجل\s*(?:ال)?مدني|رقم\s*وطني)",
-        re.IGNORECASE,
+        r"|هوي[ةه]|[إا]قام[ةه]|(?:ال)?سجل\s*(?:ال)?مدني|رقم\s*وطني)"
     )
     _grouped = re.compile(r"(?<!\d)(?<!\d[ \-])([12](?:[ \-]?\d){9})(?![ \-]?\d)")
 
@@ -221,12 +226,11 @@ class SaudiCrDetector(Detector):
     name = "saudi_cr"
     # "السجل التجاري" (with the article) is the usual written form. The
     # abbreviation is accepted only as "س.ت", dot included, standing alone.
-    _context = re.compile(
+    _context = _ci(
         rf"(?:{_NOT_AFTER_LATIN}C\.?R\.?{_NOT_BEFORE_LATIN}"
         r"|commercial\s+regist(?:ration|er)"
         r"|(?:ال)?سجل\s*(?:ال)?تجاري"
-        rf"|{_NOT_AFTER_ARABIC}س\.\s?ت\.?{_NOT_BEFORE_ARABIC})",
-        re.IGNORECASE,
+        rf"|{_NOT_AFTER_ARABIC}س\.\s?ت\.?{_NOT_BEFORE_ARABIC})"
     )
     _number = re.compile(r"(?<!\d)(\d{10})(?!\d)")
 
@@ -248,24 +252,24 @@ class SaudiCrDetector(Detector):
 
 class MedicalRecordNumberDetector(Detector):
     name = "medical_record_number"
-    _pattern = re.compile(
+    _pattern = _ci(
         rf"(?:{_NOT_AFTER_LATIN}MRN|medical\s+record(?:\s+(?:no|number))?\.?"
         rf"|{_NOT_AFTER_LATIN}patient\s+(?:file|record|chart)(?:\s+(?:no|number))?\.?"
         r"|رقم\s*(?:ال)?(?:ملف|سجل)(?:\s*(?:ال)?طبي)?"
         r"|ملف\s*(?:ال)?مريضة?(?:\s*رقم)?"
         r"|(?:ال)?سجل\s*(?:ال)?طبي)"
-        r"\s*[:#\-]?\s*([A-Za-z0-9\-]{4,20})",
-        re.IGNORECASE,
+        r"\s*[:#\-]?\s*([A-Za-z0-9\-]{4,20})"
     )
 
     def detect(self, text: str) -> Iterable[Match]:
         for m in self._pattern.finditer(text):
-            if not any(ch.isdigit() for ch in m.group(1)):
+            value = text[m.start(1):m.end(1)]     # the pattern ran on a lower-cased copy
+            if not any(ch.isdigit() for ch in value):
                 continue        # "the medical record shows": a word, not a number
             yield Match(
                 entity_type=EntityType.MEDICAL_RECORD_NUMBER, category=Category.SENSITIVE_HEALTH,
                 confidence=Confidence.LOW, start=m.start(1), end=m.end(1),
-                value=m.group(1), detector=self.name,
+                value=value, detector=self.name,
                 notes="context-only; MRN has no national format. Health data: PDPL/NDMO.",
             )
 
@@ -313,10 +317,9 @@ class SaudiVatDetector(Detector):
     like a Luhn-valid card, the engine keeps the higher-confidence card match.
     """
     name = "saudi_vat"
-    _context = re.compile(
+    _context = _ci(
         rf"(?:{_NOT_AFTER_LATIN}(?:VAT|TRN){_NOT_BEFORE_LATIN}"
-        r"|tax\s+(?:id|number|registration)|الرقم\s*الضريبي|ضريب)",
-        re.IGNORECASE,
+        r"|tax\s+(?:id|number|registration)|الرقم\s*الضريبي|ضريب)"
     )
     _number = re.compile(r"(?<!\d)(\d{15})(?!\d)")
 
@@ -353,7 +356,7 @@ class SaudiVatDetector(Detector):
 class SaudiPassportDetector(Detector):
     """Saudi passport number: one letter + 8 digits. Context-gated (LOW)."""
     name = "saudi_passport"
-    _context = re.compile(r"(?:passport|جواز(?:\s*سفر)?|رقم\s*الجواز)", re.IGNORECASE)
+    _context = _ci(r"(?:passport|جواز(?:\s*سفر)?|رقم\s*الجواز)")
     _number = re.compile(r"(?<![A-Za-z0-9])([A-Za-z]\d{8})(?![A-Za-z0-9])")
 
     def detect(self, text: str) -> Iterable[Match]:
@@ -374,9 +377,8 @@ class SaudiPassportDetector(Detector):
 class SaudiBorderNumberDetector(Detector):
     """Border/visa number (رقم الحدود / رقم التأشيرة): 10 digits, context-gated."""
     name = "saudi_border_number"
-    _context = re.compile(
-        r"(?:border\s*(?:no|number)|رقم\s*الحدود|تأشير|visa\s*(?:no|number))",
-        re.IGNORECASE,
+    _context = _ci(
+        r"(?:border\s*(?:no|number)|رقم\s*الحدود|تأشير|visa\s*(?:no|number))"
     )
     _number = re.compile(r"(?<!\d)(\d{10})(?!\d)")
 
@@ -399,9 +401,8 @@ class SaudiBorderNumberDetector(Detector):
 class SaudiNationalAddressDetector(Detector):
     """National Address short code (e.g. RRRD2929): 4 letters + 4 digits, context-gated."""
     name = "saudi_national_address"
-    _context = re.compile(
-        r"(?:national\s*address|short\s*address|العنوان\s*الوطني|الرمز\s*البريدي|رمز\s*المبنى)",
-        re.IGNORECASE,
+    _context = _ci(
+        r"(?:national\s*address|short\s*address|العنوان\s*الوطني|الرمز\s*البريدي|رمز\s*المبنى)"
     )
     _code = re.compile(r"(?<![A-Za-z0-9])([A-Za-z]{4}\d{4})(?![A-Za-z0-9])")
 
@@ -426,7 +427,7 @@ class SaudiUnifiedNumberDetector(Detector):
     name = "saudi_unified_number"
     # \b700\b matches the colloquial "700 number" but NOT a "700" that is just
     # a digit run inside the candidate itself (which would self-trigger).
-    _context = re.compile(r"(?:unified\s*(?:national\s*)?number|الرقم\s*الموحد|\b700\b)", re.IGNORECASE)
+    _context = _ci(r"(?:unified\s*(?:national\s*)?number|الرقم\s*الموحد|\b700\b)")
     _number = re.compile(r"(?<!\d)(7\d{9})(?!\d)")
 
     def detect(self, text: str) -> Iterable[Match]:

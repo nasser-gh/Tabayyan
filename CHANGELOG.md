@@ -1,6 +1,28 @@
 # Changelog
 
 ## Unreleased
+- **Speed:** scanning is about three times faster, with no change in what is
+  detected. On one machine, single-threaded: `benchmarks/perf.py` goes from
+  0.6 to 1.7 MB/s, long Arabic text from 0.2 to 0.8 MB/s, source code from
+  0.6 to 2.2 MB/s, and many short documents from 0.33 to 0.57 MB/s. Where the
+  time went:
+  - Normalization looked at every character in Python, even in plain ASCII.
+    It now decides from the distinct characters of the text whether anything
+    needs changing, and copies untouched stretches whole.
+  - Labels were searched with the regex engine's IGNORECASE mode, which is
+    about nine times slower than a plain search. They are now searched in a
+    lower-cased copy of the text, with a fallback where lower-casing would
+    not be equivalent.
+  - The credential pattern tried every word as a possible label prefix.
+  - The Arabic name detector compared each name with every name already
+    found, which was quadratic in one long document.
+  - Each Saudi detector re-translated Arabic-Indic digits the engine had
+    already folded.
+  The output was compared with the previous version on 34,790 texts,
+  including evasion-style input (invisible characters, fullwidth digits,
+  changed case), and is identical. The fast paths are also tested against
+  plain reference implementations on arbitrary input.
+- `Normalized.unchanged` says whether normalization altered the text.
 
 ## 0.16.1
 More phone layouts and labels, and three false positives fixed. One of the

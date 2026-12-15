@@ -28,7 +28,7 @@ import re
 from typing import Iterable
 
 from ..entities import Category, Confidence, EntityType, Match
-from .base import Detector
+from .base import Detector, case_insensitive
 
 # (label, pattern). The secret is group 1 when present, else the whole match.
 _B = r"(?<![A-Za-z0-9_\-])"          # not preceded by a token character
@@ -54,9 +54,12 @@ _FORMATS: list = [
 ]
 
 _AR = "\u0621-\u064A"
-_ASSIGNMENT = re.compile(
-    r"(?:(?<![A-Za-z0-9])(?i:[A-Za-z0-9_\-]*(?:password|passwd|pwd|passphrase|secret|token|apikey"
-    r"|credentials?|(?:api|secret|access|private|auth|signing|encryption)[_\-]?key))"
+# The label may carry any prefix ("db_password", "MY_API_KEY"); only its last
+# word matters, so the pattern starts there. Starting at the prefix instead
+# made the engine try every word of the text as a possible prefix.
+_ASSIGNMENT = case_insensitive(
+    r"(?:(?:password|passwd|pwd|passphrase|secret|token|apikey"
+    r"|credentials?|(?:api|secret|access|private|auth|signing|encryption)[_\-]?key)"
     rf"|(?<![{_AR}])(?:كلم[ةه]\s*(?:ال)?(?:مرور|سر)|(?:ال)?رقم\s*(?:ال)?سري|(?:ال)?رمز\s*(?:ال)?سري))"
     r"[\"']?\s*[:=]\s*[\"']?"
     r"([^\s\"',;`]{4,})"
@@ -122,7 +125,7 @@ class SecretDetector(Detector):
 
         for m in _ASSIGNMENT.finditer(text):
             quoted = text[m.start(1) - 1:m.start(1)] in ("'", '"')
-            if not _looks_like_a_secret(m.group(1), quoted):
+            if not _looks_like_a_secret(text[m.start(1):m.end(1)], quoted):
                 continue
             match = emit(m.start(1), m.end(1), "secret", Confidence.LOW,
                          "labelled assignment; the value has no checkable format")

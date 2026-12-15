@@ -21,6 +21,7 @@ precision. Tagged PERSON — sensitive under PDPL/NDMO in a health context.
 """
 from __future__ import annotations
 
+import bisect
 import re
 from typing import Iterable
 
@@ -93,6 +94,7 @@ _PARTICLE_RUN = re.compile(
 )
 
 _TOKEN_SPAN = re.compile(rf"[{_AR}]+")
+_HAS_ARABIC = re.compile(rf"[{_AR}]")
 _STOPWORDS_FOLDED = frozenset(fold(w) for w in _STOPWORDS)
 
 
@@ -364,7 +366,12 @@ class ArabicNameDetector(Detector):
     name = "arabic_name"
 
     def detect(self, text: str) -> Iterable[Match]:
-        seen: list[tuple[int, int]] = []
+        if not _HAS_ARABIC.search(text):
+            return
+        # Spans already reported, disjoint and sorted by start, so that an
+        # overlap check is two lookups and not a scan of everything found.
+        starts: list[int] = []
+        ends: list[int] = []
 
         def add(raw_start, raw_end, notes=_NOTES, cut=True):
             span = _trim_to_name(text, raw_start, raw_end)
@@ -373,9 +380,11 @@ class ArabicNameDetector(Detector):
             s, e = span
             if cut:
                 e = _cut_after_family(text, s, _cut_at_non_name(text, s, e))
-            if any(os < e and s < oe for os, oe in seen):
+            i = bisect.bisect_right(starts, s)
+            if (i > 0 and ends[i - 1] > s) or (i < len(starts) and starts[i] < e):
                 return None
-            seen.append((s, e))
+            starts.insert(i, s)
+            ends.insert(i, e)
             return Match(
                 entity_type=EntityType.ARABIC_NAME, category=Category.PERSON,
                 confidence=Confidence.LOW, start=s, end=e, value=text[s:e],
