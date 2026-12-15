@@ -14,11 +14,12 @@ the way people type them and ordinary numbers mixed in. Recall and false
 positives are measured in the same text.
 
 This is the number to look at first, and it is not flattering: on supported
-types roughly 93% of values are fully protected, checksum-backed identifiers
-and emails are at 100%, Arabic names are at 87% (about 98% inside the name
+types roughly 92% of values are fully protected, checksum-backed identifiers
+and emails are at 100%, Arabic names are at 86% (about 97% inside the name
 lexicon, about half outside it), and unlabelled record numbers and some phone
-layouts are missed. Names in Latin script are at 95% (76% when neither part
-is in the name lexicon). Dates of birth are not detected at all. The report lists every format with its
+layouts are missed. Names in Latin script are at 94% (69% when neither part
+is in the name lexicon). Dates of birth are at 82%: all of those with a birth
+label beside them, none of those without. The report lists every format with its
 own rate, the false positives and what caused them, and concrete examples of
 misses.
 See [REALISTIC.md](https://github.com/nasser-gh/tabayyan/blob/main/benchmarks/REALISTIC.md).

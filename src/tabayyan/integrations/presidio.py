@@ -48,6 +48,7 @@ ENTITY_MAP = {
     EntityType.MEDICAL_RECORD_NUMBER: "MEDICAL_RECORD_NUMBER",
     EntityType.ARABIC_NAME: "PERSON",
     EntityType.LATIN_NAME: "PERSON",
+    EntityType.DATE_OF_BIRTH: "DATE_TIME",
     EntityType.SUSPICIOUS_DOMAIN: "SUSPICIOUS_DOMAIN",
 }
 
@@ -105,6 +106,7 @@ _DETECTOR_TYPES = {
     "MedicalRecordNumberDetector": {EntityType.MEDICAL_RECORD_NUMBER},
     "ArabicNameDetector": {EntityType.ARABIC_NAME},
     "LatinNameDetector": {EntityType.LATIN_NAME},
+    "DateOfBirthDetector": {EntityType.DATE_OF_BIRTH},
     "LookalikeDomainDetector": {EntityType.SUSPICIOUS_DOMAIN},
 }
 

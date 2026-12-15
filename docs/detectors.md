@@ -18,6 +18,7 @@
 | Medical Record Number | keyword context (health category) | LOW |
 | Arabic personal name | context rules + name lexicon | LOW |
 | Latin-script personal name | titles, labels, structure + name lexicon | LOW |
+| Date of birth | label-gated, Gregorian and Hijri | MEDIUM (LOW for a year alone) |
 | Credential: API key, token, private key, URL password | recognisable format | MEDIUM |
 | Credential: labelled `password = …` / `كلمة المرور: …` | label + separator | LOW |
 | Lookalike / homoglyph domain | skeleton + edit distance (opt-in) | HIGH/MEDIUM |
@@ -139,6 +140,43 @@ About 10 of the 96 covered only part of the name. Over 26 MB of Python source
 code it made 23 detections. Recall on real text was not measured, and this
 text has few Saudi names in it, so read it as a check on false alarms in
 ordinary English.
+
+## Dates of birth
+
+Detector `date_of_birth`, entity type `date_of_birth`, PERSON category.
+
+A date is personal data when it is somebody's date of birth, and in plain
+text the only reliable sign of that is a label. The detector reports the date
+that directly follows one:
+
+- English: DOB, D.O.B., Date of birth, Birth date, Birthday, born (on / in),
+  and the keys `dob`, `date_of_birth`, `birthDate`.
+- Arabic: تاريخ الميلاد, تاريخ ميلادي, تاريخ الولادة, مواليد, من مواليد,
+  المولود في, ولد في, سنة الميلاد.
+
+Between the label and the date there may be a colon, quotes, a parenthesis
+such as "(Hijri)" and one short linking word. Dates are accepted as
+DD/MM/YYYY, MM/DD/YYYY, YYYY-MM-DD with `/`, `-` or `.`, with month names in
+English or Arabic (Gregorian and Hijri months), and in Arabic-Indic digits.
+The day, month and year must be possible: years 1900 to 2100, or 1300 to 1500
+for Hijri.
+
+Confidence is MEDIUM for a full date. A year alone ("مواليد 1405", "born in
+1985") and a two-digit year are LOW.
+
+**Limits.**
+
+- A date with no birth label beside it is not reported: a bare date in a CSV
+  row, a column under a "DOB" header, "12/03/1985" in a sentence about a
+  person. On the realistic benchmark that is 18% of birth dates.
+- Only the first date after a label is taken.
+- Other personal dates (hire date, passport expiry, appointment) are out of
+  scope.
+
+**Check on real text.** No false alarms were found in three bodies of text
+with no birth dates in them: one detection in 16,622 sentences of English web
+text and two in 7,664 sentences of Arabic newswire, all three real birth
+dates or birth years; none in 26 MB of Python source.
 
 ## Grouped digits
 

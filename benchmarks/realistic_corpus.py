@@ -344,7 +344,7 @@ PII_FORMATS = {
 
 # Types the library does not claim to detect. They are in the corpus on
 # purpose: a benchmark that only contains what the tool supports flatters it.
-UNSUPPORTED = {"dob"}
+UNSUPPORTED: set = set()
 
 # Non-personal values that look numeric. Used to attribute false positives.
 NOISE = {
@@ -477,6 +477,15 @@ TEMPLATES: list[tuple[str, str]] = [
     ("negative", "{~ts} INFO batch={~order} rows={~amount_plain} checksum={~session} status=ok"),
     ("negative", "رقم المعاملة {~order} ورقم الصادر {~order_short} بتاريخ {~date}"),
     ("negative", "Build {~version} deployed. Request id {~ref12}. Latency p99 {~qty} ms. Error rate {~pct}."),
+    # dates of birth with less usual labels, and with no label at all. The
+    # last two are missed by design: nothing in the text says the date is a
+    # birth date. They are here so that the reported rate is not 100% only
+    # because every date in the corpus was labelled the way the detector expects.
+    ("hr_ar", "الموظف {name_ar:labeled} من مواليد {dob:labeled} يباشر العمل بتاريخ {~date}"),
+    ("chat_en", "she was born {dob:labeled}, her ID is {nid:bare}"),
+    ("json", '{{"birthDate": "{dob:labeled}", "nationalId": "{nid:labeled}"}}'),
+    ("csv", "{nid:bare};{name_ar:bare};{dob:bare};{mobile:bare}"),
+    ("clinical_en", "{name_en:bare} | {dob:bare} | {mrn:labeled} | seen {~date}"),
 ]
 
 _SLOT = re.compile(r"\{(~?)([a-z_0-9]+)(?::([a-z_]+))?\}")

@@ -57,6 +57,7 @@ _DISPLAY = {
     "ip_address": "IP Address",
     "arabic_name": "Arabic Name",
     "latin_name": "Latin-script Name",
+    "date_of_birth": "Date of Birth",
     "suspicious_domain": "Suspicious Domain",
     "custom": "Custom",
 }
