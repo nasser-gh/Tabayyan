@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+
+## 0.16.1
+More phone layouts and labels, and three false positives fixed. One of the
+fixes narrows what is reported as an Arabic name after a role noun.
+
 - **Phone layouts:** mobile numbers are now found with the country code in
   parentheses ("(+966) 50 123 4567"), with dots ("050.123.4567"), and with an
   area-code style prefix ("(050) 123 4567"); landlines likewise
