@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+
+## 0.15.0
+One new detector, on by default. It changes default behaviour: names in Latin
+script are now redacted.
+
 - **Names in Latin script:** a new detector, `latin_name`, on by default, with
   a new entity type of the same name (PERSON category, LOW confidence). It
   finds "Khalid Alotaibi", "MOHAMMED AL-QAHTANI", "Mohammed bin Salman Al
