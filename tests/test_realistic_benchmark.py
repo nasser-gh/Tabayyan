@@ -70,9 +70,18 @@ def test_checksum_and_format_types_are_fully_protected(result, kind):
 @pytest.mark.parametrize("kind, floor", [
     ("nid", 0.88), ("mobile", 0.85), ("landline", 0.80), ("mrn", 0.72),
     ("name_ar", 0.79),
+    ("name_en", 0.88),
 ])
 def test_recall_floors(result, kind, floor):
     assert rate(result, kind) >= floor, f"{kind} fell to {rate(result, kind):.3f}"
+
+
+def test_latin_names_inside_and_outside_the_lexicon(result):
+    pools = result["by_pool_en"]
+    assert pools["common"]["protected"] / pools["common"]["total"] >= 0.95
+    # Held-out names are found only through titles, labels and structure.
+    assert pools["rare"]["protected"] / pools["rare"]["total"] >= 0.60
+    assert sum(c["partial"] for c in pools.values()) == 0
 
 
 def test_names_inside_the_lexicon_are_covered(result):

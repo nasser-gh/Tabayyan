@@ -47,6 +47,7 @@ ENTITY_MAP = {
     EntityType.SAUDI_UNIFIED_NUMBER: "SA_UNIFIED_NUMBER",
     EntityType.MEDICAL_RECORD_NUMBER: "MEDICAL_RECORD_NUMBER",
     EntityType.ARABIC_NAME: "PERSON",
+    EntityType.LATIN_NAME: "PERSON",
     EntityType.SUSPICIOUS_DOMAIN: "SUSPICIOUS_DOMAIN",
 }
 
@@ -103,6 +104,7 @@ _DETECTOR_TYPES = {
     "SaudiUnifiedNumberDetector": {EntityType.SAUDI_UNIFIED_NUMBER},
     "MedicalRecordNumberDetector": {EntityType.MEDICAL_RECORD_NUMBER},
     "ArabicNameDetector": {EntityType.ARABIC_NAME},
+    "LatinNameDetector": {EntityType.LATIN_NAME},
     "LookalikeDomainDetector": {EntityType.SUSPICIOUS_DOMAIN},
 }
 

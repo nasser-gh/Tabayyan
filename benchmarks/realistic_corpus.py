@@ -70,6 +70,29 @@ RARE_FAMILY_AR = ["الغشام", "الحميدان", "العجاجي", "الم�
                   "السحيباني", "الخريجي", "المهيدب", "العثيم", "الدغيثر", "الربيعان", "الزامل",
                   "القصبي", "الحقباني", "المزروع", "العبيكان", "الشثري", "المعجل"]
 
+# The same held-out idea for names in Latin script, kept out of the library's
+# Latin name lexicon. These are the Arabic lists above, romanised.
+RARE_MALE_EN = ["Hathal", "Mutlaq", "Ghazi", "Ayedh", "Misfer", "Dakheel", "Shafi", "Moeedh", "Awadh",
+                "Marzouq", "Hamoud", "Atiyah", "Manahi", "Falah", "Oqab", "Thamer", "Dhawi", "Raddah",
+                "Safar", "Mufreh"]
+RARE_FEMALE_EN = ["Wadha", "Muznah", "Nuwayyir", "Shaikhah", "Qumasha", "Athari", "Tarfah", "Hailah",
+                  "Seetah", "Bakheeta"]
+RARE_FAMILY_EN = ["Al-Ghasham", "Al-Humaidan", "Al-Ajaji", "Al-Muqbil", "Al-Barrak", "Al-Fawzan",
+                  "Al-Juraisi", "Al-Suhaibani", "Al-Kharaiji", "Al-Muhaidib", "Al-Othaim",
+                  "Al-Dughaither", "Al-Rubaian", "Al-Zamil", "Al-Qasabi", "Al-Haqbani", "Al-Mazrou",
+                  "Al-Obaikan", "Al-Shathri", "Al-Muajjal"]
+# The same name has several Latin spellings. Each common given name is
+# rendered in one of its usual forms.
+SPELLINGS_EN = {
+    "Mohammed": ["Mohammed", "Mohammad", "Muhammad", "Mohamed"], "Abdullah": ["Abdullah", "Abdallah"],
+    "Fahad": ["Fahad", "Fahd"], "Khalid": ["Khalid", "Khaled"], "Faisal": ["Faisal", "Faysal"],
+    "Nasser": ["Nasser", "Nasir", "Naser"], "Abdulaziz": ["Abdulaziz", "Abdul Aziz", "Abdul-Aziz"],
+    "Abdulrahman": ["Abdulrahman", "Abdul Rahman", "Abdelrahman"], "Ahmed": ["Ahmed", "Ahmad"],
+    "Majed": ["Majed", "Majid"], "Naif": ["Naif", "Nayef"], "Yousef": ["Yousef", "Yousif", "Yusuf"],
+    "Omar": ["Omar", "Omer"], "Noura": ["Noura", "Nora", "Norah"], "Sara": ["Sara", "Sarah"],
+    "Munira": ["Munira", "Muneera"], "Latifa": ["Latifa", "Lateefa"],
+}
+
 # Which pool the name being rendered draws from. Set by render() per slot.
 #   common  given and family from the common lists
 #   mixed   exactly one part from the held-out lists
@@ -249,11 +272,38 @@ _NAME_AR = [
     ("kunya (أبو/أم)", 6, lambda r: f"{r.choice(['أبو', 'أم'])} {_m(r)}"),
 ]
 
+# Latin-script names. The pool and the spelling are chosen with a second
+# random stream, so adding them left every other value in the corpus unchanged.
+_rng_en = random.Random(0)
+
+
+def _en_given(rng, common, rare):
+    name = rng.choice(common)
+    if _pool["given"] == "rare":
+        return _rng_en.choice(rare)
+    return _rng_en.choice(SPELLINGS_EN.get(name, [name]))
+
+
+def _en_fam(rng):
+    name = rng.choice(FAMILY_EN)
+    if _pool["family"] == "rare":
+        name = _rng_en.choice(RARE_FAMILY_EN)
+    stem = name[3:] if name.startswith("Al-") else name[2:].capitalize()
+    style = _rng_en.choices(["Al-{}", "Al{}", "Al {}", "Al{}c"], weights=[35, 35, 20, 10])[0]
+    if style == "Al{}":
+        return "Al" + stem.lower()
+    if style == "Al{}c":
+        return "Al" + stem
+    return style.format(stem)
+
+
 _NAME_EN = [
-    ("Given Family", 60, lambda r: f"{r.choice(MALE_EN + FEMALE_EN)} {r.choice(FAMILY_EN)}"),
-    ("Given Given Family", 20, lambda r: f"{r.choice(MALE_EN)} {r.choice(MALE_EN)} {r.choice(FAMILY_EN)}"),
-    ("Given bin Given Family", 10, lambda r: f"{r.choice(MALE_EN)} bin {r.choice(MALE_EN)} {r.choice(FAMILY_EN)}"),
-    ("UPPERCASE", 10, lambda r: f"{r.choice(MALE_EN)} {r.choice(FAMILY_EN)}".upper()),
+    ("Given Family", 60, lambda r: f"{_en_given(r, MALE_EN + FEMALE_EN, RARE_MALE_EN + RARE_FEMALE_EN)} {_en_fam(r)}"),
+    ("Given Given Family", 20,
+     lambda r: f"{_en_given(r, MALE_EN, RARE_MALE_EN)} {_en_given(r, MALE_EN, RARE_MALE_EN)} {_en_fam(r)}"),
+    ("Given bin Given Family", 10,
+     lambda r: f"{_en_given(r, MALE_EN, RARE_MALE_EN)} bin {_en_given(r, MALE_EN, RARE_MALE_EN)} {_en_fam(r)}"),
+    ("UPPERCASE", 10, lambda r: f"{_en_given(r, MALE_EN, RARE_MALE_EN)} {_en_fam(r)}".upper()),
 ]
 
 
@@ -294,7 +344,7 @@ PII_FORMATS = {
 
 # Types the library does not claim to detect. They are in the corpus on
 # purpose: a benchmark that only contains what the tool supports flatters it.
-UNSUPPORTED = {"name_en", "dob"}
+UNSUPPORTED = {"dob"}
 
 # Non-personal values that look numeric. Used to attribute false positives.
 NOISE = {
@@ -439,7 +489,7 @@ class Span:
     type: str
     format: str = ""
     context: str = ""
-    pool: str = ""          # Arabic names only: common | mixed | rare
+    pool: str = ""          # names only: common | mixed | rare
 
 
 @dataclass
@@ -477,7 +527,12 @@ def render(rng: random.Random, genre: str, template: str) -> Document:
             doc.noise.append(Span(pos, pos + len(value), kind))
         else:
             fmt, renderer = _pick(rng, PII_FORMATS[kind])
-            pool = _set_name_pool(rng) if kind == "name_ar" else ""
+            if kind == "name_ar":
+                pool = _set_name_pool(rng)
+            elif kind == "name_en":
+                pool = _set_name_pool(_rng_en)
+            else:
+                pool = ""
             rendered = renderer(rng)
             prefix, value, suffix = rendered if isinstance(rendered, tuple) else ("", rendered, "")
             out.append(prefix)
@@ -500,4 +555,5 @@ def render(rng: random.Random, genre: str, template: str) -> Document:
 def build(seed: int = 2026, n: int = 4000) -> list[Document]:
     """Deterministic corpus of `n` documents drawn evenly from the templates."""
     rng = random.Random(seed)
+    _rng_en.seed(seed + 1)
     return [render(rng, *TEMPLATES[i % len(TEMPLATES)]) for i in range(n)]
