@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+
+## 0.16.0
+One new detector, on by default. It changes default behaviour: labelled dates
+of birth are now redacted.
+
 - **Dates of birth:** a new detector, `date_of_birth`, on by default, with a
   new entity type of the same name (PERSON category). It reports the date
   that directly follows a birth label ("DOB", "Date of birth", "born on",

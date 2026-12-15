@@ -124,7 +124,7 @@ Details in [playground/README.md](playground/README.md).
 
 ## Status
 
-Public release (v0.15.0). The pre-1.0 version numbers track development
+Public release (v0.16.0). The pre-1.0 version numbers track development
 milestones — the CHANGELOG documents each. Expect the API to stabilise
 toward 1.0. What's covered by versioning and what's still experimental is
 spelled out in [docs/api-stability.md](docs/api-stability.md).
@@ -484,7 +484,8 @@ tabayyan/
 - **v0.13.0** — tamper-evident hash-chained audit log with `tabayyan verify`, five built-in policy presets (baseline, strict, government, health, financial), and credential detection (API keys, tokens, private keys, passwords).
 - **v0.14.0** — Saudi name lexicon (Arabic-name coverage 57.5% → 84.1% on the realistic benchmark) and a fix for name triggers firing inside longer words.
 - **v0.14.1** — names are no longer half-redacted when the family name is in the name list and the given name is not.
-- **v0.15.0** *(current)* — names in Latin script ("Khalid Alotaibi", "Mr. Smith"): new `latin_name` detector and entity type.
+- **v0.15.0** — names in Latin script ("Khalid Alotaibi", "Mr. Smith"): new `latin_name` detector and entity type.
+- **v0.16.0** *(current)* — dates of birth after a birth label, Gregorian and Hijri: new `date_of_birth` detector and entity type.
 - **Toward 1.0** — the verification, API-stability, and governance foundations are in place; 1.0 is a stabilization milestone rather than a feature one.
 
 ### After 1.0
