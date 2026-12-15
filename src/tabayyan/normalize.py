@@ -27,8 +27,10 @@ evasion vector for the identifiers we detect.
 """
 from __future__ import annotations
 
+import re
 import unicodedata
 from dataclasses import dataclass
+from typing import Sequence
 
 # Arabic-Indic + Eastern-Arabic/Persian digits -> ASCII. (NFKC already folds
 # fullwidth digits, but these it leaves untouched.)
@@ -53,7 +55,12 @@ class Normalized:
 
     text: str
     original: str
-    _src: tuple[int, ...]  # _src[k] = original index of normalized char k
+    _src: Sequence[int]  # _src[k] = original index of normalized char k
+
+    @property
+    def unchanged(self) -> bool:
+        """True when normalization changed nothing, so offsets are the same."""
+        return self.text is self.original
 
     def map_span(self, start: int, end: int) -> tuple[int, int]:
         """Project a [start, end) span on the normalized text back onto the
@@ -68,10 +75,43 @@ class Normalized:
         return o_start, o_end
 
 
+# Whether a character passes through normalization untouched. Text uses few
+# distinct characters, so each is examined once and remembered.
+_PLAIN: dict = {}
+
+
+def _is_plain(ch: str) -> bool:
+    plain = _PLAIN.get(ch)
+    if plain is None:
+        plain = (not _is_stripped(ch) and ch not in _DIGIT_FOLD
+                 and unicodedata.normalize("NFKC", ch) == ch)
+        if len(_PLAIN) < 20_000:
+            _PLAIN[ch] = plain
+    return plain
+
+
 def normalize(text: str) -> Normalized:
+    # Most text needs no change at all: plain ASCII, or Arabic with ordinary
+    # letters and ASCII digits. Deciding that takes one look at each distinct
+    # character, not at every character.
+    if text.isascii():
+        return Normalized(text=text, original=text, _src=range(len(text)))
+    odd = [ch for ch in set(text) if not _is_plain(ch)]
+    if not odd:
+        return Normalized(text=text, original=text, _src=range(len(text)))
+
+    # Copy the untouched stretches whole and work only on the characters
+    # that change.
     out: list[str] = []
     src: list[int] = []
-    for i, ch in enumerate(text):
+    pos = 0
+    for m in re.finditer("[" + "".join(map(re.escape, odd)) + "]", text):
+        i = m.start()
+        if i > pos:
+            out.append(text[pos:i])
+            src.extend(range(pos, i))
+        pos = i + 1
+        ch = text[i]
         if _is_stripped(ch):
             continue
         folded = _DIGIT_FOLD.get(ch)
@@ -79,7 +119,9 @@ def normalize(text: str) -> Normalized:
             folded = unicodedata.normalize("NFKC", ch)
             if not folded:  # e.g. a lone combining mark NFKC drops
                 continue
-        for c in folded:
-            out.append(c)
-            src.append(i)
-    return Normalized(text="".join(out), original=text, _src=tuple(src))
+        out.append(folded)
+        src.extend([i] * len(folded))
+    if pos < len(text):
+        out.append(text[pos:])
+        src.extend(range(pos, len(text)))
+    return Normalized(text="".join(out), original=text, _src=src)

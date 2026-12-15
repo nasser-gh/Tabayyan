@@ -14,7 +14,7 @@ import re
 from typing import Iterable
 
 from ..entities import Category, Confidence, EntityType, Match
-from .base import Detector
+from .base import Detector, case_insensitive
 
 _EN_MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
              r"sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?")
@@ -44,7 +44,7 @@ _NUMBERS = re.compile(r"\d+")
 # Every label contains one of these. Looking for them first, and trying the
 # full pattern only around each hit, keeps the cost near zero on text that has
 # no birth label at all.
-_HINT = re.compile(r"birth|born|d\.?o\.?b|ميلاد|مواليد|ولاد|مولود|ولد", re.IGNORECASE)
+_HINT = case_insensitive(r"birth|born|d\.?o\.?b|ميلاد|مواليد|ولاد|مولود|ولد")
 _BEFORE_HINT, _AFTER_HINT = 16, 96
 
 

@@ -48,7 +48,7 @@ class DetectionEngine:
         raw: list[Match] = []
         for det in self.detectors:
             for m in det.detect(scan_text):
-                if norm is not None:
+                if norm is not None and not norm.unchanged:
                     o_start, o_end = norm.map_span(m.start, m.end)
                     m = replace(m, start=o_start, end=o_end)
                 raw.append(m)

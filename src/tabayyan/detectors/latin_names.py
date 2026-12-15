@@ -47,7 +47,7 @@ _JOIN = re.compile(r"[ \t ]")              # what may separate two parts of a n
 _SENTENCE_START = re.compile(r"(?:^|[.!?:;\n\r\"“(\[|,]\s*|\t)$")
 _MAX_GIVEN_BEFORE = 2
 _KNOWN = GIVEN_STRONG | GIVEN_AMBIGUOUS | FAMILY_STRONG | FAMILY_AMBIGUOUS
-_cache: "dict[str, tuple[str, str]]" = {}
+_cache: "dict[str, str]" = {}
 
 
 def _shape(raw: str) -> str:
@@ -78,7 +78,7 @@ def _classify(raw: str) -> str:
     """
     hit = _cache.get(raw)
     if hit is not None:
-        return hit[0]
+        return hit
     low = raw.lower()
     kind = "-"
     if low in LINEAGE:
@@ -109,7 +109,7 @@ def _classify(raw: str) -> str:
             elif stem is not None:
                 kind = stem
     if len(_cache) < 50_000:
-        _cache[raw] = (kind, low)
+        _cache[raw] = kind
     return kind
 
 
@@ -120,32 +120,49 @@ def _adjacent(text: str, left_end: int, right_start: int) -> bool:
 def _parts(text: str) -> list:
     """Tokens, with "Al Qahtani", "Abdul Rahman" and "Abu Fahad" joined.
 
-    Each part is (start, end, kind, shape, raw). Kinds are those of
-    ``_classify`` plus "!" for "Al" + a place or organisation.
+    Each part is (start, end, kind, shape_word, raw). Kinds are those of
+    ``_classify`` plus "!" for "Al" + a place or organisation. ``shape_word``
+    is the word whose capitalisation counts for the part.
+
+    Most text has no name word in it at all, so the words are classified
+    first and nothing more is built unless one of them is.
     """
-    words = [(m.start(), m.end(), m.group(0)) for m in _WORD.finditer(text)]
-    parts = []
-    i, n = 0, len(words)
-    while i < n:
-        s, e, raw = words[i]
-        kind = _classify(raw)
-        if kind in "adk" and i + 1 < n and _adjacent(text, e, words[i + 1][0]):
-            ns, ne, nraw = words[i + 1]
-            nkind = _classify(nraw)
+    spans = [m.span() for m in _WORD.finditer(text)]
+    raws = [text[s:e] for s, e in spans]
+    get = _cache.get
+    kinds = [get(raw) or _classify(raw) for raw in raws]
+    if kinds.count("-") == len(kinds):
+        return []
+    parts = [(s, e, k, raw, raw) for (s, e), k, raw in zip(spans, kinds, raws)]
+    openers = [i for i, k in enumerate(kinds) if k in "adk"]
+    if not openers:
+        return parts
+
+    # Join each article, "Abdul" or kunya opener with the word after it.
+    n = len(raws)
+    merged: dict = {}          # index of the opener -> the joined part
+    skip = set()               # index of the word that was joined to it
+    for i in openers:
+        if i in skip:
+            continue
+        s, e = spans[i]
+        raw = raws[i]
+        if i + 1 < n and _adjacent(text, e, spans[i + 1][0]):
+            nraw, nkind = raws[i + 1], kinds[i + 1]
             usable = nkind not in "ladk" and nraw.lower() not in NOT_A_NAME and len(nraw) >= 3
             same_case = nraw[0].isupper() or raw.islower()
             if usable and same_case:
-                if kind == "a":
+                if kinds[i] == "a":
                     stem = _family_stem(key(nraw), nraw)
-                    merged = "!" if stem is None else stem
+                    kind = "!" if stem is None else stem
                 else:
-                    merged = "G"
-                parts.append((s, ne, merged, _shape(nraw), text[s:ne]))
-                i += 2
+                    kind = "G"
+                ne = spans[i + 1][1]
+                merged[i] = (s, ne, kind, nraw, text[s:ne])
+                skip.add(i + 1)
                 continue
-        parts.append((s, e, "-" if kind in "adk" else kind, _shape(raw), raw))
-        i += 1
-    return parts
+        merged[i] = (s, e, "-", raw, raw)
+    return [merged.get(i, part) for i, part in enumerate(parts) if i not in skip]
 
 
 def _plain_capital(raw: str) -> bool:
@@ -210,7 +227,7 @@ def _lexicon_spans(text: str) -> "list[tuple[int, int]]":
 def _accept(text: str, parts: list, first: int, last: int) -> "tuple[int, int] | None":
     kinds = "".join(p[2] for p in parts[first:last + 1])
     names = [k for k in kinds if k != "l"]
-    shapes = {p[3] for p in parts[first:last + 1] if p[2] != "l"}
+    shapes = {_shape(p[3]) for p in parts[first:last + 1] if p[2] != "l"}
     has_given = any(k in "Gg" for k in names)
     strong = any(k in "GF" for k in names)
 
@@ -249,12 +266,12 @@ def _accept(text: str, parts: list, first: int, last: int) -> "tuple[int, int] |
     if (capitalised or shapes == {"U"}) and kinds[0] == "F":
         k = first
         while k > 0 and first - k < _MAX_GIVEN_BEFORE:
-            ps, pe, pk, pshape, praw = parts[k - 1]
+            ps, pe, pk, pshape_word, praw = parts[k - 1]
             if pk != "-" or not _adjacent(text, pe, parts[k][0]):
                 break
             if capitalised and not _could_be_given(text, ps, praw):
                 break
-            if not capitalised and not (pshape == "U" and len(praw) >= 3 and praw.isalpha()
+            if not capitalised and not (_shape(pshape_word) == "U" and len(praw) >= 3 and praw.isalpha()
                                         and praw.lower() not in NOT_A_NAME
                                         and praw.lower() not in NOT_A_PERSON_NEAR):
                 break

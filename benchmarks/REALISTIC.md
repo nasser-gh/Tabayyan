@@ -208,8 +208,8 @@ Tabayyan: 32 across 4000 documents. Naive regex: 130.
 |---|---:|---:|
 | order | 20 | 129 |
 | tracking | 11 | 0 |
-| serial | 1 | 0 |
 | session | 0 | 1 |
+| serial | 1 | 0 |
 
 | Flagged as (Tabayyan) | Count |
 |---|---:|
