@@ -42,6 +42,7 @@ class EntityType(str, Enum):
     SUSPICIOUS_DOMAIN = "suspicious_domain"
     ARABIC_NAME = "arabic_name"
     LATIN_NAME = "latin_name"
+    DATE_OF_BIRTH = "date_of_birth"
     CREDENTIAL = "credential"
     CUSTOM = "custom"
 

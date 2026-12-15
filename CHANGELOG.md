@@ -1,6 +1,24 @@
 # Changelog
 
 ## Unreleased
+- **Dates of birth:** a new detector, `date_of_birth`, on by default, with a
+  new entity type of the same name (PERSON category). It reports the date
+  that directly follows a birth label ("DOB", "Date of birth", "born on",
+  "تاريخ الميلاد", "مواليد"), Gregorian or Hijri, numeric or with month
+  names, in Latin or Arabic-Indic digits. Full dates are MEDIUM confidence; a
+  year alone or a two-digit year is LOW. Other dates are left alone:
+  "DOB 1985-03-12. Admitted 2026-01-05." loses only the first. **Behaviour
+  change:** labelled birth dates are now redacted. **Not found, by design:**
+  a date with no birth label beside it.
+- **Benchmark, numbers not comparable with 0.15.0:** dates of birth are now a
+  supported type, and five templates were added, three with less usual birth
+  labels and two with unlabelled birth dates that the detector cannot find.
+  Adding templates reshuffles the whole corpus, so every rate moved by
+  sampling noise: Arabic names read 86.2% (were 87.1%) and Latin-script names
+  93.7% (were 95.3%) with no change to those detectors. On the 0.15.0 corpus
+  the same code scores 93.7% of all values against 89.1% before. On the new
+  corpus the figure is 92.1%, with dates of birth at 82.0% (100% labelled, 0%
+  unlabelled) and 8.0 false positives per 1,000 documents.
 
 ## 0.15.0
 One new detector, on by default. It changes default behaviour: names in Latin
