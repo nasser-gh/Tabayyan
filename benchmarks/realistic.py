@@ -41,7 +41,7 @@ EXPECTED = {
     "nid": "saudi_national_id", "iqama": "saudi_iqama", "mobile": "saudi_mobile",
     "landline": "saudi_landline", "iban": "saudi_iban", "card": "credit_card",
     "email": "email", "mrn": "medical_record_number", "vat": "saudi_vat",
-    "cr": "saudi_cr", "name_ar": "arabic_name", "name_en": None, "dob": None,
+    "cr": "saudi_cr", "name_ar": "arabic_name", "name_en": "latin_name", "dob": None,
     "ip": "ip_address",
 }
 ORDER = ["nid", "iqama", "iban", "card", "mobile", "landline", "email", "vat", "cr", "mrn",
@@ -85,6 +85,7 @@ def score(corpus, system) -> dict:
     by_context = defaultdict(Counter)
     by_genre = defaultdict(Counter)
     by_pool = defaultdict(Counter)
+    by_pool_en = defaultdict(Counter)
     fp_by_source = Counter()
     fp_by_label = Counter()
     predictions = true_positives = 0
@@ -111,7 +112,7 @@ def score(corpus, system) -> dict:
             tables = [(by_type, g.type), (by_format, (g.type, g.format)),
                       (by_context, (g.type, g.context or "-")), (by_genre, doc.genre)]
             if g.pool:
-                tables.append((by_pool, g.pool))
+                tables.append((by_pool if g.type == "name_ar" else by_pool_en, g.pool))
             for table, key in tables:
                 table[key]["total"] += 1
                 table[key][outcome] += 1
@@ -145,7 +146,7 @@ def score(corpus, system) -> dict:
 
     return {
         "by_type": by_type, "by_format": by_format, "by_context": by_context,
-        "by_genre": by_genre, "by_pool": by_pool, "fp_by_source": fp_by_source, "fp_by_label": fp_by_label,
+        "by_genre": by_genre, "by_pool": by_pool, "by_pool_en": by_pool_en, "fp_by_source": fp_by_source, "fp_by_label": fp_by_label,
         "predictions": predictions, "true_positives": true_positives,
         "false_positives": predictions - true_positives, "docs_with_fp": docs_with_fp,
         "docs": len(corpus), "miss_examples": misses, "fp_examples": false_positives,
@@ -263,6 +264,18 @@ def render(results: dict, n: int, seed: int) -> str:
           "|---|---:|---:|---:|---:|"]
     for pool in ("common", "mixed", "rare"):
         c = tab["by_pool"][pool]
+        label = {"common": "common names only", "mixed": "one common part, one held-out part",
+                 "rare": "held-out names only"}[pool]
+        L.append(_row([label, c["total"], _pct(c["protected"], c["total"]), c["partial"], c["missed"]]))
+
+    L += ["", "## Latin-script names: inside and outside the lexicon", "",
+          "The same split for names written in Latin letters. Common given names appear in",
+          "several of their usual spellings (Mohammed, Mohammad, Muhammad), and family names",
+          "in four styles (Al-Qahtani, Alqahtani, Al Qahtani, AlQahtani).", "",
+          _row(["Names drawn from", "Values", "Protected %", "Partial", "Missed"]),
+          "|---|---:|---:|---:|---:|"]
+    for pool in ("common", "mixed", "rare"):
+        c = tab["by_pool_en"][pool]
         label = {"common": "common names only", "mixed": "one common part, one held-out part",
                  "rare": "held-out names only"}[pool]
         L.append(_row([label, c["total"], _pct(c["protected"], c["total"]), c["partial"], c["missed"]]))

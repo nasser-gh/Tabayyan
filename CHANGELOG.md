@@ -1,6 +1,26 @@
 # Changelog
 
 ## Unreleased
+- **Names in Latin script:** a new detector, `latin_name`, on by default, with
+  a new entity type of the same name (PERSON category, LOW confidence). It
+  finds "Khalid Alotaibi", "MOHAMMED AL-QAHTANI", "Mohammed bin Salman Al
+  Dosari" from a list of common Saudi and Gulf names that tolerates the usual
+  spelling variants, and any name after a title, a greeting or a label
+  ("Mr. Smith", "Dear John,", "Patient Name: Priya Nair"). On the realistic
+  benchmark Latin-script names go from 0% to 95.3% (100% for names in the
+  list, 76.1% for held-out names outside it), and coverage of all types from
+  81.8% to 89.1%. False positives are unchanged at 9.0 per 1,000 documents.
+  Organisations, places and royal titles are left alone ("Al Rajhi Bank",
+  "King Fahd Road"). **Behaviour change:** English text now has names
+  redacted that were left visible before; disable the detector by name to
+  keep the old behaviour. Scanning is about 10 to 15% slower on Latin-script
+  text. Not found: a non-Arabic name with no title or label ("John Smith
+  called"). Rules, limits and a hand-labelled check are in
+  `docs/detectors.md`.
+- **Benchmark:** Latin-script names are now a supported type, rendered in
+  several spellings and four family-name styles, with their own held-out
+  list. The naive-regex baseline for supported types moves from 41.1% to
+  37.8% for that reason only.
 
 ## 0.14.1
 - **Half-redacted names:** when the family name is in the name list and the

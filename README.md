@@ -274,15 +274,16 @@ the way people type them:
 
 | 4,000 synthetic documents, 21 genres | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 93.3% | 41.1% |
-| All types, including ones not supported | 81.8% | 36.0% |
+| Supported types: values fully protected | 93.4% | 37.8% |
+| All types, including ones not supported | 89.1% | 36.0% |
 | False positives per 1,000 documents | 9.0 | 37.0 |
 
 Checksum-backed identifiers and emails are fully covered. Arabic names are
 covered at 87% overall: about 98% when the name is in the built-in list of
-common Saudi names, and about half when it is not. Unlabelled record numbers
-and some phone layouts are missed, and English names and dates of birth are
-not detected at all. The
+common Saudi names, and about half when it is not. Names in Latin script are
+covered at 95%, and at 76% when neither part is in the name list. Unlabelled
+record numbers and some phone layouts are missed, and dates of birth are not
+detected at all. The
 report lists every format with its own rate. It is still synthetic, and the
 corpus was written by the same project as the detectors.
 
@@ -434,6 +435,10 @@ Tabayyan is a **detection aid, not a compliance guarantee**.
   cross-validated against an independent reference (100% agreement on 50k+
   samples) but **not** an authoritative government spec. Confirm before
   production reliance (see docs/REFERENCES.md).
+- **Latin-script names** ("Khalid Alotaibi", "Mr. Smith") are found from a
+  list of common Saudi and Gulf names, from titles, greetings and labels, and
+  from structure ("X bin Y"). A non-Arabic name in running text with no title
+  or label ("John Smith called") is not found. See docs/detectors.md.
 - **Arabic name** detection is rules plus a list of common Saudi names, not
   ML NER. Names outside the list are found only next to a title, a label or
   a particle (بن, عبد, أبو), or directly beside a listed name. An ordinary

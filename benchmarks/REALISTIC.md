@@ -10,10 +10,10 @@ quoting a number.
 
 |  | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 93.3% | 41.1% |
+| Supported types: values fully protected | 93.4% | 37.8% |
 | Supported types: partially exposed | 0.0% | 0.0% |
-| Supported types: missed | 6.7% | 58.9% |
-| All types incl. unsupported: fully protected | 81.8% | 36.0% |
+| Supported types: missed | 6.5% | 62.2% |
+| All types incl. unsupported: fully protected | 89.1% | 36.0% |
 | False positives per 1,000 documents | 9.0 | 37.0 |
 | Documents with at least one false positive | 0.9% | 3.7% |
 | Precision (detections that hit a real value) | 99.4% | 94.6% |
@@ -40,7 +40,7 @@ purpose, though they are a network identifier rather than personal data.
 | mrn | 392 | 319 | 0 | 73 | 81.4% | 81.4% |
 | ip | 55 | 55 | 0 | 0 | 100.0% | 100.0% |
 | name_ar | 1336 | 1163 | 2 | 171 | 87.1% | 87.1% |
-| name_en *(unsupported)* | 556 | 0 | 0 | 556 | 0.0% | n/a |
+| name_en | 556 | 530 | 0 | 26 | 95.3% | 95.3% |
 | dob *(unsupported)* | 335 | 0 | 0 | 335 | 0.0% | n/a |
 
 ## By written format (Tabayyan)
@@ -109,10 +109,10 @@ caught.
 | name_ar | given bin given family | 249 | 100.0% | 0 | 0 |
 | name_ar | given bint given family | 160 | 100.0% | 0 | 0 |
 | name_ar | kunya (أبو/أم) | 74 | 100.0% | 0 | 0 |
-| name_en | Given Family | 325 | 0.0% | 0 | 325 |
-| name_en | Given Given Family | 100 | 0.0% | 0 | 100 |
-| name_en | Given bin Given Family | 79 | 0.0% | 0 | 79 |
-| name_en | UPPERCASE | 52 | 0.0% | 0 | 52 |
+| name_en | Given Family | 325 | 93.8% | 0 | 20 |
+| name_en | Given Given Family | 100 | 96.0% | 0 | 4 |
+| name_en | UPPERCASE | 52 | 96.2% | 0 | 2 |
+| name_en | Given bin Given Family | 79 | 100.0% | 0 | 0 |
 | dob | DD-MM-YYYY | 37 | 0.0% | 0 | 37 |
 | dob | DD/MM/YYYY | 101 | 0.0% | 0 | 101 |
 | dob | YYYY-MM-DD | 58 | 0.0% | 0 | 58 |
@@ -143,8 +143,8 @@ caught.
 | ip | labeled | 55 | 100.0% |
 | name_ar | bare | 501 | 80.4% |
 | name_ar | labeled | 835 | 91.0% |
-| name_en | bare | 222 | 0.0% |
-| name_en | labeled | 334 | 0.0% |
+| name_en | bare | 222 | 93.7% |
+| name_en | labeled | 334 | 96.4% |
 | dob | labeled | 335 | 0.0% |
 
 ## Arabic names: inside and outside the lexicon
@@ -160,6 +160,18 @@ first row and the last, depending on how common the names in it are.
 | one common part, one held-out part | 253 | 86.6% | 2 | 32 |
 | held-out names only | 257 | 53.7% | 0 | 119 |
 
+## Latin-script names: inside and outside the lexicon
+
+The same split for names written in Latin letters. Common given names appear in
+several of their usual spellings (Mohammed, Mohammad, Muhammad), and family names
+in four styles (Al-Qahtani, Alqahtani, Al Qahtani, AlQahtani).
+
+| Names drawn from | Values | Protected % | Partial | Missed |
+|---|---:|---:|---:|---:|
+| common names only | 347 | 100.0% | 0 | 0 |
+| one common part, one held-out part | 100 | 100.0% | 0 | 0 |
+| held-out names only | 109 | 76.1% | 0 | 26 |
+
 ## By genre (Tabayyan, all types)
 
 | Genre | Values | Protected % |
@@ -167,22 +179,22 @@ first row and the last, depending on how common the names in it are.
 | bank_ar | 224 | 91.1% |
 | bank_en | 110 | 100.0% |
 | chat_ar | 1232 | 86.0% |
-| chat_en | 224 | 72.3% |
+| chat_en | 224 | 93.8% |
 | chat_mixed | 168 | 91.7% |
 | clinical_ar | 672 | 83.2% |
-| clinical_en | 392 | 50.3% |
+| clinical_en | 392 | 78.8% |
 | clinical_mixed | 224 | 94.2% |
-| csv | 385 | 75.6% |
+| csv | 385 | 88.3% |
 | email_ar | 728 | 88.7% |
-| email_en | 728 | 67.7% |
+| email_en | 728 | 90.8% |
 | hr_ar | 605 | 85.3% |
-| hr_en | 165 | 64.8% |
+| hr_en | 165 | 90.9% |
 | invoice_ar | 110 | 100.0% |
 | invoice_en | 165 | 100.0% |
-| json | 330 | 77.6% |
+| json | 330 | 94.2% |
 | log | 275 | 95.6% |
 | ticket_ar | 165 | 90.9% |
-| ticket_en | 220 | 74.1% |
+| ticket_en | 220 | 99.1% |
 | ticket_mixed | 110 | 88.2% |
 
 ## False positives
@@ -218,23 +230,22 @@ Synthetic values, shown so the gaps are concrete.
 
 | Type | Format | Outcome | Text |
 |---|---|---|---|
-| nid | grouped_4_4_2 | missed | `1190 7014 72;Ibrahim Al-` |
+| nid | grouped_4_4_2 | missed | `1190 7014 72;Awadh Alsuh` |
 | nid | dashed_4_4_2 | missed | `1496-0720-65;Sara Alqarn` |
 | mobile | (+966) 5X XXX XXXX | missed | `ick it up, his mobile (+966) 59 330 1756` |
 | mobile | 05X.XXX.XXXX (dots) | missed | `9. Next of kin mobile 050.733.6882.` |
 | mobile | 5XXXXXXXX (no zero) | missed | `الله، هذا رقمي الجديد 580950601 احفظه عندك` |
 | landline | (01X) XXX XXXX | missed | `لبريدي 52418، للتواصل (013) 995 5874` |
 | mrn | ملف المريض رقم 483920 | missed | `العنزي ⏎ ملف المريض رقم 028837 ⏎ جوال المراف` |
-| mrn | File No. 483920 (no 'medical') | missed | `ki Al-Anazi, File No. 488102, DOB 12/04/` |
+| mrn | File No. 483920 (no 'medical') | missed | `h Almuajjal, File No. 488102, DOB 12/04/` |
 | name_ar | given + family | missed | `جوال ثامر العثيم هو 05455681` |
 | name_ar | given only | missed | `بيانات الموظف ⏎ الاسم: ضاوي ⏎ رقم الهوية:` |
 | name_ar | given given family | missed | `التذكرة #92311 ⏎ العميل عقاب عوض الفوزان يشتكي من تأ` |
 | name_ar | given + family | partial | `026 2039,2327 ⏎ 6017803,رده الدوسري,0550067676,` |
 | name_ar | given given family | partial | `154205030660 ⏎ المستفيد رده دخيل النعيمي ⏎ رقم العملية` |
-| name_en | Given Family | missed | `Khalid Al-Anazi will pick i` |
-| name_en | Given Given Family | missed | `Employee: Fahad Majed Al-Subaie ⏎ National ID` |
-| name_en | Given bin Given Family | missed | `Patient Naif bin Omar Almalki, Medical Re` |
-| name_en | UPPERCASE | missed | `Employee: FAISAL ALMALKI ⏎ National ID` |
+| name_en | Given Family | missed | `Offer letter for Manahi Alqasabi (Iqama 2279` |
+| name_en | Given Given Family | missed | `Mutlaq Dakheel Alghasham will pick i` |
+| name_en | UPPERCASE | missed | `Offer letter for MOEEDH AL-ZAMIL (Iqama ٢٥٥٦` |
 | dob | hijri DD/MM/YYYYهـ | missed | `٨٦٤٨٨٧٧ وتاريخ ميلادي 07/07/1400هـ` |
 | dob | hijri arabic digits | missed | `688552 ⏎ Date of birth: ١٤٢١/١١/٢٨ هـ ⏎ Mobile: ` |
 | dob | YYYY-MM-DD | missed | `853861 ⏎ تاريخ الميلاد: 1970-01-01 ⏎ الجوال: +96` |

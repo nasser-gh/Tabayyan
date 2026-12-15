@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from .base import Detector
 from .generic import GENERIC_DETECTORS
+from .latin_names import LatinNameDetector
 from .names import ArabicNameDetector
 from .registry import (
     discover_plugins, register_detector, registered_detectors, unregister_all,
@@ -13,7 +14,8 @@ from .secrets import SECRET_DETECTORS
 # The built-in detectors. Stable across environments (the golden corpus relies
 # on it) — third-party detectors are added via register_detector/plugins, not
 # baked in here.
-DEFAULT_DETECTORS = [*SAUDI_DETECTORS, *GENERIC_DETECTORS, ArabicNameDetector(), *SECRET_DETECTORS]
+DEFAULT_DETECTORS = [*SAUDI_DETECTORS, *GENERIC_DETECTORS, ArabicNameDetector(),
+                     LatinNameDetector(), *SECRET_DETECTORS]
 
 
 def default_detectors() -> list[Detector]:
@@ -24,6 +26,6 @@ def default_detectors() -> list[Detector]:
 
 __all__ = [
     "Detector", "DEFAULT_DETECTORS", "default_detectors", "SAUDI_DETECTORS",
-    "GENERIC_DETECTORS", "SECRET_DETECTORS", "ArabicNameDetector",
+    "GENERIC_DETECTORS", "SECRET_DETECTORS", "ArabicNameDetector", "LatinNameDetector",
     "register_detector", "registered_detectors", "discover_plugins", "unregister_all",
 ]

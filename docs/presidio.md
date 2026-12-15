@@ -15,7 +15,7 @@ from tabayyan.integrations.presidio import register_saudi_recognizers
 analyzer = AnalyzerEngine()
 register_saudi_recognizers(analyzer)   # adds SA_NATIONAL_ID, SA_IQAMA, SA_IBAN,
                                        # SA_CR, SA_PHONE_NUMBER, MEDICAL_RECORD_NUMBER,
-                                       # PERSON (Arabic names)
+                                       # PERSON (Arabic and Latin-script names)
 analyzer.analyze(text="national ID 1158813996", language="en")
 ```
 

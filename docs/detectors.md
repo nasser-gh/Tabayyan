@@ -17,6 +17,7 @@
 | Unified establishment number (700) | format + keyword context | LOW |
 | Medical Record Number | keyword context (health category) | LOW |
 | Arabic personal name | context rules + name lexicon | LOW |
+| Latin-script personal name | titles, labels, structure + name lexicon | LOW |
 | Credential: API key, token, private key, URL password | recognisable format | MEDIUM |
 | Credential: labelled `password = …` / `كلمة المرور: …` | label + separator | LOW |
 | Lookalike / homoglyph domain | skeleton + edit distance (opt-in) | HIGH/MEDIUM |
@@ -81,6 +82,63 @@ and 1 was not a person. Of the 95, 22 covered only part of the name, almost
 always because the other part was not in the lexicon. Recall on this text was
 not measured. Newswire is not chat or business text, and its names are mostly
 non-Saudi, so read this as a precision check only.
+
+## Names in Latin script
+
+Detector `latin_name`, entity type `latin_name`, always LOW confidence. Saudi
+business text carries many names in English letters: emails, HR records,
+tickets, clinical notes.
+
+**Titles, greetings and labels.** "Mr. Smith", "Dr Maria Garcia", "Dear John,",
+"Patient Name: Priya Nair", `"customer": "..."`. These work for any name in
+any language. A role with a colon or with no colon ("Employee: ...",
+"Patient ...") needs two capitalised words after it, unless the word is in
+the lexicon.
+
+**Structure.** "X bin Y", "Abdul Rahman", "Abu Fahad", and "Al-Something"
+after a given name.
+
+**Name lexicon.** `tabayyan.detectors.latin_name_lexicon` holds common Saudi
+and Gulf given and family names. Arabic names have no single Latin spelling,
+so lookup ignores case, hyphens, doubled consonants, a final "h" after "a",
+q/k, ou/oo/u, ee/i and a final y/i, and other vowel variants are listed
+(Khalid, Khaled). A family name matches with or without the article and in
+any of its forms: Al-Qahtani, Alqahtani, Al Qahtani, AlQahtani, Qahtani. The
+rules mirror the Arabic ones:
+
+- A given name that is also an English word, a title, a greeting or a place
+  (Sultan, Noor, Karim, Hind) counts only beside other evidence.
+- After a clear given name, one unknown capitalised word is taken as the
+  family name ("Khalid Barakat"). Before a clear family name, up to two
+  unknown capitalised words are taken as given names ("Hathal Al-Qahtani"),
+  unless the word opens a sentence and looks like a verb.
+- Nothing is reported beside an organisation, place or royal-title word:
+  "Al Rajhi Bank", "King Fahd Road", "Dr. Sulaiman Al Habib Hospital",
+  "Alotaibi Trading Est". "Al" followed by a place or a club is not a family
+  name: Al Khobar, Al Hilal, Al Jazeera.
+- All lower case ("khalid alotaibi") is accepted only as a clear given name
+  with a clear family name. One word in capitals ("ALI") is not reported.
+
+**Limits.**
+
+- A non-Arabic name in running text with no title, greeting or label is
+  missed: "John Smith called".
+- A name with both parts outside the lexicon and nothing beside it is missed:
+  "Hathal Alghasham called". On the realistic benchmark 76% of held-out names
+  are still covered, because most of them sit next to a label or a title.
+- "Al-Unknown" on its own is not reported, because Saudi districts and
+  streets have the same shape.
+- A lower-case given name alone is not reported.
+- Spellings far from the listed ones are missed.
+
+**Check on real text.** Run over the UD English-EWT treebank (16,622
+sentences of web text and email, used for local evaluation only), the detector
+made 368 detections. A random 100 were labelled by hand by one annotator: 96
+pointed at a person's name, 1 took in a following word, 3 were not a person.
+About 10 of the 96 covered only part of the name. Over 26 MB of Python source
+code it made 23 detections. Recall on real text was not measured, and this
+text has few Saudi names in it, so read it as a check on false alarms in
+ordinary English.
 
 ## Grouped digits
 
