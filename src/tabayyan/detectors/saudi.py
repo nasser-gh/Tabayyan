@@ -34,7 +34,7 @@ def _near(start: int, end: int, spans: list[tuple[int, int]], window: int = _CON
     return any(abs(start - ke) <= window or abs(ks - end) <= window for ks, ke in spans)
 
 
-_SEPARATORS = re.compile(r"[ \-()]")
+_SEPARATORS = re.compile(r"[ \-().]")
 
 
 
@@ -43,13 +43,13 @@ def _digits(text: str) -> str:
 
 
 def _one_separator_style(text: str) -> bool:
-    """True if a grouped number uses spaces or dashes, never both.
+    """True if a grouped number uses one separator: spaces, dashes or dots.
 
-    People write "050 123 4567" or "050-123-4567". A run that mixes the two,
-    such as the timestamp "05-12-2024 12", is several fields that happen to
-    add up to the right digit count, so it is rejected.
+    People write "050 123 4567", "050-123-4567" or "050.123.4567". A run that
+    mixes them, such as the timestamp "05-12-2024 12", is several fields that
+    happen to add up to the right digit count, so it is rejected.
     """
-    return not (" " in text and "-" in text)
+    return sum(sep in text for sep in " -.") <= 1
 
 
 # Group sizes people use when writing the 9-digit national number (the part
@@ -70,7 +70,31 @@ def _phone_grouping_ok(nsn: str, shapes: set) -> bool:
         return True
     if not _one_separator_style(nsn):
         return False
-    return tuple(len(g) for g in re.split(r"[ \-]", nsn)) in shapes
+    return tuple(len(g) for g in re.split(r"[ \-.]", nsn)) in shapes
+
+
+def _dotted_run_continues(text: str, start: int, end: int) -> bool:
+    """A dotted number that is a slice of a longer one: "1.050.123.4567", an IP."""
+    before = text[start - 2:start] if start >= 2 else ""
+    return (len(before) == 2 and before[1] == "." and before[0].isdigit()) or (
+        text[end:end + 1] == "." and text[end + 1:end + 2].isdigit())
+
+
+# Words that say the number beside them is a phone number.
+_PHONE_CONTEXT = re.compile(
+    rf"(?:{_NOT_AFTER_LATIN}(?:mobile|cell(?:phone)?|phone|tel(?:ephone)?|whats\s?app|call(?:back)?)"
+    rf"{_NOT_BEFORE_LATIN}"
+    r"|جوال|موبايل|هاتف|تلفون|تليفون|اتصال|[إا]تصل|تواصل|واتس)",
+    re.IGNORECASE,
+)
+
+
+def _label_before(text: str, start: int, spans: list, window: int = _CONTEXT_WINDOW) -> bool:
+    """True if a label ends within `window` chars before `start`, with no other
+    number in between: in "mobile 0551234567, ref 512345678" the label belongs
+    to the first number, not the second."""
+    return any(0 <= start - ke <= window and not any(ch.isdigit() for ch in text[ke:start])
+               for _, ke in spans)
 
 
 class SaudiNationalIdDetector(Detector):
@@ -82,7 +106,8 @@ class SaudiNationalIdDetector(Detector):
     # than the contiguous form: a digit group on either side means this is a
     # slice of a longer number (a card PAN written in fours).
     _grouped_context = re.compile(
-        r"(?:national\s*id|\bid\b|identity|iqama|resident\s*permit"
+        r"(?:national[\s_]*id|\bid\b|(?<![A-Za-z])nid(?![A-Za-z])|id[\s_]*(?:number|no)\b|identity|iqama"
+        r"|resident\s*permit"
         r"|هوي[ةه]|[إا]قام[ةه]|(?:ال)?سجل\s*(?:ال)?مدني|رقم\s*وطني)",
         re.IGNORECASE,
     )
@@ -141,22 +166,54 @@ class SaudiIbanDetector(Detector):
 class SaudiMobileDetector(Detector):
     name = "saudi_mobile"
     # Accepts +966 / 00966 / 966 / 0 prefixes, an optional trunk zero after
-    # the country code ("+966 (0)50 ..."), and digits grouped by spaces or
-    # dashes ("050 123 4567", "+966-50-123-4567").
+    # the country code ("+966 (0)50 ..."), a country code in parentheses
+    # ("(+966) 50 ..."), and digits grouped by spaces, dashes or dots
+    # ("050 123 4567", "+966-50-123-4567", "050.123.4567").
     _pattern = re.compile(
-        r"(?<!\d)(?P<prefix>(?:\+|00)?966[ \-]?(?:\(0\)[ \-]?|0)?|0)(?P<nsn>5(?:[ \-]?\d){8})(?!\d)"
+        r"(?<!\d)(?P<prefix>(?:\((?:\+|00)?966\)|(?:\+|00)?966)[ \-]?(?:\(0\)[ \-]?|0)?|0)"
+        r"(?P<nsn>5(?:[ \-.]?\d){8})(?!\d)"
     )
+    # Area-code style: "(050) 123 4567".
+    _parenthesised = re.compile(r"(?<![\d(])\(05\d\)[ \-]?\d{3}[ \-]?\d{4}(?!\d)")
+    # The national number with nothing in front: "5XXXXXXXX". Nine digits
+    # starting with 5 are also order numbers and amounts, so this form is
+    # accepted only after a phone word.
+    _bare = re.compile(r"(?<![\d+.\-/])5\d{8}(?![\d.\-/]\d|\d)")
 
     def detect(self, text: str) -> Iterable[Match]:
         norm = _normalise_digits(text)
         for m in self._pattern.finditer(norm):
-            if not _phone_grouping_ok(m.group("nsn"), _MOBILE_SHAPES):
+            nsn = m.group("nsn")
+            if not _phone_grouping_ok(nsn, _MOBILE_SHAPES):
+                continue
+            if "." in nsn and _dotted_run_continues(norm, m.start(), m.end()):
                 continue
             yield Match(
                 entity_type=EntityType.SAUDI_MOBILE, category=Category.CONTACT,
                 confidence=Confidence.MEDIUM, start=m.start(), end=m.end(),
                 value=_digits(m.group(0)), detector=self.name,
                 notes="format-only; no checksum exists for MSISDN",
+            )
+        for m in self._parenthesised.finditer(norm):
+            yield Match(
+                entity_type=EntityType.SAUDI_MOBILE, category=Category.CONTACT,
+                confidence=Confidence.MEDIUM, start=m.start(), end=m.end(),
+                value=_digits(m.group(0)), detector=self.name,
+                notes="format-only; no checksum exists for MSISDN",
+            )
+        labels = None
+        for m in self._bare.finditer(norm):
+            if labels is None:
+                labels = [c.span() for c in _PHONE_CONTEXT.finditer(norm)]
+            if not labels:
+                break
+            if not _label_before(norm, m.start(), labels):
+                continue
+            yield Match(
+                entity_type=EntityType.SAUDI_MOBILE, category=Category.CONTACT,
+                confidence=Confidence.LOW, start=m.start(), end=m.end(),
+                value=m.group(0), detector=self.name,
+                notes="nine digits with no prefix, after a phone word; format and context only",
             )
 
 
@@ -193,7 +250,9 @@ class MedicalRecordNumberDetector(Detector):
     name = "medical_record_number"
     _pattern = re.compile(
         rf"(?:{_NOT_AFTER_LATIN}MRN|medical\s+record(?:\s+(?:no|number))?\.?"
+        rf"|{_NOT_AFTER_LATIN}patient\s+(?:file|record|chart)(?:\s+(?:no|number))?\.?"
         r"|رقم\s*(?:ال)?(?:ملف|سجل)(?:\s*(?:ال)?طبي)?"
+        r"|ملف\s*(?:ال)?مريضة?(?:\s*رقم)?"
         r"|(?:ال)?سجل\s*(?:ال)?طبي)"
         r"\s*[:#\-]?\s*([A-Za-z0-9\-]{4,20})",
         re.IGNORECASE,
@@ -201,6 +260,8 @@ class MedicalRecordNumberDetector(Detector):
 
     def detect(self, text: str) -> Iterable[Match]:
         for m in self._pattern.finditer(text):
+            if not any(ch.isdigit() for ch in m.group(1)):
+                continue        # "the medical record shows": a word, not a number
             yield Match(
                 entity_type=EntityType.MEDICAL_RECORD_NUMBER, category=Category.SENSITIVE_HEALTH,
                 confidence=Confidence.LOW, start=m.start(1), end=m.end(1),
@@ -219,11 +280,23 @@ class SaudiLandlineDetector(Detector):
         r"(?<!\d)(?P<prefix>(?:\+|00)?966[ \-]?(?:\(0\)[ \-]?|0)?|0)(?P<nsn>1[1-7](?:[ \-]?\d){7})(?!\d)"
     )
 
+    # Area code in parentheses: "(011) 574 0595".
+    _parenthesised = re.compile(r"(?<![\d(])\(01[1-7]\)[ \-]?\d{3}[ \-]?\d{4}(?!\d)")
+
     def detect(self, text: str) -> Iterable[Match]:
         norm = _normalise_digits(text)
         for m in self._pattern.finditer(norm):
             if not _phone_grouping_ok(m.group("nsn"), _LANDLINE_SHAPES):
                 continue
+            if m.group(0) == "0123456789":
+                continue        # the digit alphabet, common in code
+            yield Match(
+                entity_type=EntityType.SAUDI_LANDLINE, category=Category.CONTACT,
+                confidence=Confidence.MEDIUM, start=m.start(), end=m.end(),
+                value=_digits(m.group(0)), detector=self.name,
+                notes="format-only; no checksum exists for a landline number",
+            )
+        for m in self._parenthesised.finditer(norm):
             yield Match(
                 entity_type=EntityType.SAUDI_LANDLINE, category=Category.CONTACT,
                 confidence=Confidence.MEDIUM, start=m.start(), end=m.end(),

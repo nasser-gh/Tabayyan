@@ -68,8 +68,8 @@ def test_checksum_and_format_types_are_fully_protected(result, kind):
 # measurement fails whenever the corpus changes. They catch real regressions,
 # not one-point shifts.
 @pytest.mark.parametrize("kind, floor", [
-    ("nid", 0.88), ("mobile", 0.85), ("landline", 0.80), ("mrn", 0.72),
-    ("name_ar", 0.79),
+    ("nid", 0.90), ("mobile", 0.93), ("landline", 0.93), ("mrn", 0.85),
+    ("name_ar", 0.78),
     ("name_en", 0.86),
     ("dob", 0.72),
 ])

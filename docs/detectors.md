@@ -58,6 +58,11 @@ is ambiguous when it is also an ordinary word: "عمر" (age), "سارة"
 
 - A name outside the lexicon with no title, label or particle is missed.
   On the realistic benchmark that is about half of such names.
+- A role noun with no colon ("المريض", "المراجع", "الموظف", "الطبيب")
+  introduces a name only if one of the words after it is a known name or a
+  particle. "المريض جاهز للخروج" is ordinary text, and so, to the detector,
+  is "المريض هذال الغشام". Write the role as a label ("المريض: ...",
+  "اسم المريض ...") or use a title to have any name after it covered.
 - When the family name is known and the given names are not, up to two
   unknown words before an unambiguous family name are taken as given names
   ("مرزوق القرني", "ثامر فلاح الزهراني"). Verbs, titles, prepositions and
@@ -184,8 +189,9 @@ Identifiers are also detected when written in groups, as people type them.
 
 | Type | Accepted forms | Rule |
 |---|---|---|
-| Mobile | `050 123 4567`, `050-123-4567`, `0501 234 567`, `+966 50 123 4567`, `+966 (0)50 123 4567` | one separator style, a known phone layout |
-| Landline | `011 465 1234`, `011-4651234`, `+966 11 465 1234` | one separator style, a known phone layout |
+| Mobile | `050 123 4567`, `050-123-4567`, `0501 234 567`, `+966 50 123 4567`, `+966 (0)50 123 4567`, `(+966) 50 123 4567`, `(050) 123 4567`, `050.123.4567` | one separator style, a known phone layout |
+| Landline | `011 465 1234`, `011-4651234`, `+966 11 465 1234`, `(011) 465 1234` | one separator style, a known phone layout |
+| Mobile, no prefix | `597441586` | LOW confidence; only straight after a phone word (`mobile`, `جوال`, `واتساب`, `call`), with no other number in between |
 | IBAN | `SA03 8000 ...`, `SA03-8000-...` | mod-97 still required |
 | National ID / Iqama | `1010 8645 42`, `1010-8645-42` | checksum **and** an ID label nearby (`ID`, `الهوية`, `الإقامة`, `iqama`) |
 

@@ -10,10 +10,10 @@ quoting a number.
 
 |  | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 92.1% | 33.8% |
+| Supported types: values fully protected | 94.2% | 33.8% |
 | Supported types: partially exposed | 0.0% | 0.0% |
-| Supported types: missed | 7.9% | 66.2% |
-| All types incl. unsupported: fully protected | 92.1% | 33.8% |
+| Supported types: missed | 5.8% | 66.2% |
+| All types incl. unsupported: fully protected | 94.2% | 33.8% |
 | False positives per 1,000 documents | 8.0 | 32.5 |
 | Documents with at least one false positive | 0.8% | 3.2% |
 | Precision (detections that hit a real value) | 99.5% | 95.1% |
@@ -30,18 +30,18 @@ purpose, though they are a network identifier rather than personal data.
 
 | Type | Values | Protected | Partial | Missed | Protected % | Correct label % |
 |---|---:|---:|---:|---:|---:|---:|
-| nid | 829 | 782 | 0 | 47 | 94.3% | 94.3% |
+| nid | 829 | 799 | 0 | 30 | 96.4% | 96.4% |
 | iqama | 260 | 260 | 0 | 0 | 100.0% | 100.0% |
 | iban | 572 | 572 | 0 | 0 | 100.0% | 100.0% |
 | card | 208 | 208 | 0 | 0 | 100.0% | 100.0% |
-| mobile | 1403 | 1264 | 0 | 139 | 90.1% | 89.9% |
-| landline | 208 | 190 | 0 | 18 | 91.3% | 91.3% |
+| mobile | 1403 | 1373 | 0 | 30 | 97.9% | 97.6% |
+| landline | 208 | 208 | 0 | 0 | 100.0% | 100.0% |
 | email | 572 | 572 | 0 | 0 | 100.0% | 100.0% |
 | vat | 208 | 208 | 0 | 0 | 100.0% | 100.0% |
 | cr | 208 | 208 | 0 | 0 | 100.0% | 94.7% |
-| mrn | 415 | 359 | 0 | 56 | 86.5% | 86.5% |
+| mrn | 415 | 390 | 0 | 25 | 94.0% | 94.0% |
 | ip | 52 | 52 | 0 | 0 | 100.0% | 100.0% |
-| name_ar | 1351 | 1165 | 0 | 186 | 86.2% | 86.2% |
+| name_ar | 1351 | 1143 | 0 | 208 | 84.6% | 84.6% |
 | name_en | 571 | 535 | 0 | 36 | 93.7% | 93.7% |
 | dob | 568 | 466 | 0 | 102 | 82.0% | 82.0% |
 
@@ -53,8 +53,8 @@ caught.
 
 | Type | Format | Values | Protected % | Partial | Missed |
 |---|---|---:|---:|---:|---:|
-| nid | dashed_4_4_2 | 51 | 62.7% | 0 | 19 |
-| nid | grouped_4_4_2 | 92 | 69.6% | 0 | 28 |
+| nid | dashed_4_4_2 | 51 | 74.5% | 0 | 13 |
+| nid | grouped_4_4_2 | 92 | 81.5% | 0 | 17 |
 | nid | arabic_digits | 129 | 100.0% | 0 | 0 |
 | nid | contiguous | 557 | 100.0% | 0 | 0 |
 | iqama | arabic_digits | 44 | 100.0% | 0 | 0 |
@@ -69,21 +69,21 @@ caught.
 | card | contiguous | 89 | 100.0% | 0 | 0 |
 | card | dashed 4-4-4-4 | 30 | 100.0% | 0 | 0 |
 | card | spaced 4-4-4-4 | 89 | 100.0% | 0 | 0 |
-| mobile | (+966) 5X XXX XXXX | 27 | 0.0% | 0 | 27 |
-| mobile | 05X.XXX.XXXX (dots) | 52 | 0.0% | 0 | 52 |
-| mobile | 5XXXXXXXX (no zero) | 60 | 0.0% | 0 | 60 |
+| mobile | 5XXXXXXXX (no zero) | 60 | 50.0% | 0 | 30 |
+| mobile | (+966) 5X XXX XXXX | 27 | 100.0% | 0 | 0 |
 | mobile | +966 5X XXX XXXX | 116 | 100.0% | 0 | 0 |
 | mobile | +966-5X-XXX-XXXX | 34 | 100.0% | 0 | 0 |
 | mobile | +9665XXXXXXXX | 197 | 100.0% | 0 | 0 |
 | mobile | 009665XXXXXXXX | 41 | 100.0% | 0 | 0 |
 | mobile | 05X XXX XXXX | 142 | 100.0% | 0 | 0 |
 | mobile | 05X-XXX-XXXX | 70 | 100.0% | 0 | 0 |
+| mobile | 05X.XXX.XXXX (dots) | 52 | 100.0% | 0 | 0 |
 | mobile | 05XX XXX XXX | 69 | 100.0% | 0 | 0 |
 | mobile | 05XXXXXXXX | 430 | 100.0% | 0 | 0 |
 | mobile | 9665XXXXXXXX | 49 | 100.0% | 0 | 0 |
 | mobile | arabic 05X XXX XXXX | 32 | 100.0% | 0 | 0 |
 | mobile | arabic 05XXXXXXXX | 84 | 100.0% | 0 | 0 |
-| landline | (01X) XXX XXXX | 18 | 0.0% | 0 | 18 |
+| landline | (01X) XXX XXXX | 18 | 100.0% | 0 | 0 |
 | landline | +966 1X XXX XXXX | 30 | 100.0% | 0 | 0 |
 | landline | +9661XXXXXXXX | 8 | 100.0% | 0 | 0 |
 | landline | 01X XXX XXXX | 54 | 100.0% | 0 | 0 |
@@ -97,17 +97,17 @@ caught.
 | cr | 10 digits | 184 | 100.0% | 0 | 0 |
 | cr | arabic digits | 24 | 100.0% | 0 | 0 |
 | mrn | File No. 483920 (no 'medical') | 25 | 0.0% | 0 | 25 |
-| mrn | ملف المريض رقم 483920 | 31 | 0.0% | 0 | 31 |
 | mrn | MRN 483920 | 71 | 100.0% | 0 | 0 |
 | mrn | MRN#483920 | 22 | 100.0% | 0 | 0 |
 | mrn | MRN: A1234567 | 107 | 100.0% | 0 | 0 |
 | mrn | Medical Record No. 483920 | 38 | 100.0% | 0 | 0 |
 | mrn | رقم الملف الطبي (arabic digits) | 31 | 100.0% | 0 | 0 |
 | mrn | رقم الملف الطبي 483920 | 90 | 100.0% | 0 | 0 |
+| mrn | ملف المريض رقم 483920 | 31 | 100.0% | 0 | 0 |
 | ip | private IPv4 | 52 | 100.0% | 0 | 0 |
-| name_ar | given only | 135 | 64.4% | 0 | 48 |
-| name_ar | given + family | 477 | 79.7% | 0 | 97 |
-| name_ar | given given family | 275 | 85.1% | 0 | 41 |
+| name_ar | given only | 135 | 60.7% | 0 | 53 |
+| name_ar | given + family | 477 | 77.6% | 0 | 107 |
+| name_ar | given given family | 275 | 82.5% | 0 | 48 |
 | name_ar | given bin given family | 226 | 100.0% | 0 | 0 |
 | name_ar | given bint given family | 165 | 100.0% | 0 | 0 |
 | name_ar | kunya (أبو/أم) | 73 | 100.0% | 0 | 0 |
@@ -128,23 +128,23 @@ caught.
 | Type | Context | Values | Protected % |
 |---|---|---:|---:|
 | nid | bare | 258 | 91.1% |
-| nid | labeled | 571 | 95.8% |
+| nid | labeled | 571 | 98.8% |
 | iqama | labeled | 260 | 100.0% |
 | iban | bare | 104 | 100.0% |
 | iban | labeled | 468 | 100.0% |
 | card | bare | 52 | 100.0% |
 | card | labeled | 156 | 100.0% |
-| mobile | bare | 571 | 90.2% |
-| mobile | labeled | 832 | 90.0% |
-| landline | labeled | 208 | 91.3% |
+| mobile | bare | 571 | 96.3% |
+| mobile | labeled | 832 | 98.9% |
+| landline | labeled | 208 | 100.0% |
 | email | bare | 260 | 100.0% |
 | email | labeled | 312 | 100.0% |
 | vat | labeled | 208 | 100.0% |
 | cr | labeled | 208 | 100.0% |
-| mrn | labeled | 415 | 86.5% |
+| mrn | labeled | 415 | 94.0% |
 | ip | labeled | 52 | 100.0% |
 | name_ar | bare | 519 | 80.0% |
-| name_ar | labeled | 832 | 90.1% |
+| name_ar | labeled | 832 | 87.5% |
 | name_en | bare | 259 | 89.6% |
 | name_en | labeled | 312 | 97.1% |
 | dob | bare | 102 | 0.0% |
@@ -160,8 +160,8 @@ first row and the last, depending on how common the names in it are.
 | Names drawn from | Values | Protected % | Partial | Missed |
 |---|---:|---:|---:|---:|
 | common names only | 811 | 96.9% | 0 | 25 |
-| one common part, one held-out part | 264 | 85.2% | 0 | 39 |
-| held-out names only | 276 | 55.8% | 0 | 122 |
+| one common part, one held-out part | 264 | 84.8% | 0 | 40 |
+| held-out names only | 276 | 48.2% | 0 | 143 |
 
 ## Latin-script names: inside and outside the lexicon
 
@@ -181,24 +181,24 @@ in four styles (Al-Qahtani, Alqahtani, Al Qahtani, AlQahtani).
 |---|---:|---:|
 | bank_ar | 208 | 92.8% |
 | bank_en | 104 | 100.0% |
-| chat_ar | 1144 | 90.7% |
-| chat_en | 310 | 92.3% |
-| chat_mixed | 156 | 87.8% |
-| clinical_ar | 624 | 94.9% |
-| clinical_en | 517 | 82.6% |
-| clinical_mixed | 208 | 92.3% |
-| csv | 568 | 79.9% |
-| email_ar | 676 | 96.3% |
-| email_en | 676 | 98.1% |
-| hr_ar | 676 | 94.1% |
-| hr_en | 156 | 91.0% |
+| chat_ar | 1144 | 93.7% |
+| chat_en | 310 | 95.8% |
+| chat_mixed | 156 | 90.4% |
+| clinical_ar | 624 | 96.0% |
+| clinical_en | 517 | 86.8% |
+| clinical_mixed | 208 | 96.2% |
+| csv | 568 | 81.3% |
+| email_ar | 676 | 97.8% |
+| email_en | 676 | 99.4% |
+| hr_ar | 676 | 93.6% |
+| hr_en | 156 | 94.2% |
 | invoice_ar | 104 | 100.0% |
 | invoice_en | 156 | 100.0% |
-| json | 414 | 95.9% |
-| log | 260 | 92.3% |
-| ticket_ar | 156 | 88.5% |
-| ticket_en | 208 | 97.6% |
-| ticket_mixed | 104 | 84.6% |
+| json | 414 | 98.1% |
+| log | 260 | 98.5% |
+| ticket_ar | 156 | 91.0% |
+| ticket_en | 208 | 100.0% |
+| ticket_mixed | 104 | 88.5% |
 
 ## False positives
 
@@ -208,8 +208,8 @@ Tabayyan: 32 across 4000 documents. Naive regex: 130.
 |---|---:|---:|
 | order | 20 | 129 |
 | tracking | 11 | 0 |
-| serial | 1 | 0 |
 | session | 0 | 1 |
+| serial | 1 | 0 |
 
 | Flagged as (Tabayyan) | Count |
 |---|---:|
@@ -236,11 +236,7 @@ Synthetic values, shown so the gaps are concrete.
 |---|---|---|---|
 | nid | grouped_4_4_2 | missed | `1530 7001 50;Majid Omar ` |
 | nid | dashed_4_4_2 | missed | `1940-6080-43;Fahad Ibrah` |
-| mobile | (+966) 5X XXX XXXX | missed | `ick it up, his mobile (+966) 59 330 1756` |
-| mobile | 05X.XXX.XXXX (dots) | missed | `9. Next of kin mobile 050.733.6882.` |
-| mobile | 5XXXXXXXX (no zero) | missed | `0. Next of kin mobile 597441586.` |
-| landline | (01X) XXX XXXX | missed | `9116939 او على الثابت (017) 948 6050` |
-| mrn | ملف المريض رقم 483920 | missed | `العنزي ⏎ ملف المريض رقم 028837 ⏎ جوال المراف` |
+| mobile | 5XXXXXXXX (no zero) | missed | `كلم قماشة فلمبان على 566124157 او على الثا` |
 | mrn | File No. 483920 (no 'medical') | missed | `d Alqahtani, File No. 637711, DOB 1994-1` |
 | name_ar | given + family | missed | `جوال ثامر العثيم هو 05455681` |
 | name_ar | given only | missed | `بيانات الموظف ⏎ الاسم: ضاوي ⏎ رقم الهوية:` |
