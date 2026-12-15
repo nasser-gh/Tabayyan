@@ -226,6 +226,37 @@ def test_captured_runs_stop_at_the_end_of_the_name(text, expected):
     assert names(text) == expected
 
 
+# --- a role noun with no colon -------------------------------------------------
+@pytest.mark.parametrize("text", [
+    "المريض جاهز للخروج",              # redacted "جاهز" in 0.16.0 and earlier
+    "ملف المريض جاهز",
+    "الموظف مجاز اليوم",
+    "المراجع ينتظر",
+    "المراجعة تبين النتائج",
+    "الطبيب يوصي بالراحة",
+    "المريضة تعاني من صداع",
+])
+def test_a_role_noun_followed_by_ordinary_words_is_not_a_name(text):
+    assert names(text) == []
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("المريض خالد العتيبي يشكو من صداع", ["خالد العتيبي"]),      # a known name follows
+    ("المريضة نورة", ["نورة"]),
+    ("الموظف عبدالله الغشام", ["عبدالله الغشام"]),
+    ("المريض هذال بن فلاح", ["هذال بن فلاح"]),                    # a particle is evidence
+    ("المريض: هذال الغشام", ["هذال الغشام"]),                     # a colon makes it a label
+    ("اسم المريض هذال الغشام", ["هذال الغشام"]),
+    ("الدكتور هذال الغشام", ["هذال الغشام"]),                     # titles are unchanged
+])
+def test_a_role_noun_introduces_a_name_when_there_is_evidence(text, expected):
+    assert names(text) == expected
+
+
+def test_unknown_name_after_a_bare_role_noun_is_a_known_gap():
+    assert names("المريض هذال الغشام") == []
+
+
 def test_name_matches_stay_low_confidence_and_are_person_data():
     (m,) = [m for m in scan("كلمت نورة العتيبي") if m.entity_type.value == "arabic_name"]
     assert m.confidence.value == "low" and m.category.value == "person"

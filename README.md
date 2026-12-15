@@ -274,16 +274,16 @@ the way people type them:
 
 | 4,000 synthetic documents, 21 genres | Tabayyan | Naive regex |
 |---|---:|---:|
-| Values fully protected, all types | 92.1% | 33.8% |
+| Values fully protected, all types | 94.2% | 33.8% |
 | False positives per 1,000 documents | 8.0 | 32.5 |
 
 Checksum-backed identifiers and emails are fully covered. Arabic names are
-covered at 86% overall: about 97% when the name is in the built-in list of
+covered at 85% overall: about 97% when the name is in the built-in list of
 common Saudi names, and about half when it is not. Names in Latin script are
 covered at 94%, and at 69% when neither part is in the name list. Dates of
 birth are covered when a birth label stands beside them and not otherwise
-(82% of those in the corpus). Unlabelled record numbers and some phone
-layouts are missed. The
+(82% of those in the corpus). Mobile numbers are at 98%; the rest are nine
+digits with no prefix and no phone word beside them. The
 report lists every format with its own rate. It is still synthetic, and the
 corpus was written by the same project as the detectors.
 

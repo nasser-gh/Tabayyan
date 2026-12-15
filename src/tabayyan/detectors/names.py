@@ -72,6 +72,20 @@ _TRIGGER = re.compile(
     re.IGNORECASE,
 )
 
+# A role noun with no colon after it ("المريض", "الموظف", "الطبيب") is followed
+# by anything: "المريض جاهز للخروج", "الموظف مجاز اليوم". It introduces a name
+# only when something in the following words is known to be one.
+_BARE_ROLE = re.compile(rf"(?:{_ROLE}|(?:ال)?طبيب(?:ة)?{_END})\s*$")
+
+
+def _has_name_evidence(text: str, start: int, end: int) -> bool:
+    for m in _TOKEN_SPAN.finditer(text, start, end):
+        token = m.group(0)
+        if _classify(token) is not None or fold(token) in PARTICLES or token.startswith("عبد"):
+            return True
+    return False
+
+
 _PARTICLE_RUN = re.compile(
     rf"((?:{_AR_TOKEN}\s+)?"
     rf"(?:عبد\s*[{_AR}]+|بن|بنت|آل|أبو|ابو|أم|ابن)"
@@ -369,6 +383,10 @@ class ArabicNameDetector(Detector):
             )
 
         for m in _TRIGGER.finditer(text):
+            lead = text[m.start():m.start(1)]
+            if (_BARE_ROLE.search(lead) and "اسم" not in lead
+                    and not _has_name_evidence(text, m.start(1), m.end(1))):
+                continue
             r = add(m.start(1), m.end(1))
             if r:
                 yield r

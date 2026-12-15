@@ -1,6 +1,41 @@
 # Changelog
 
 ## Unreleased
+- **Phone layouts:** mobile numbers are now found with the country code in
+  parentheses ("(+966) 50 123 4567"), with dots ("050.123.4567"), and with an
+  area-code style prefix ("(050) 123 4567"); landlines likewise
+  ("(011) 574 0595"). A dotted number that is a slice of a longer one
+  ("1.050.123.4567") is left alone.
+- **Mobile with no prefix:** nine digits starting with 5 ("597441586") are
+  reported, at LOW confidence, only when a phone word comes just before them
+  with no other number in between ("mobile", "جوال", "واتساب", "call").
+  Without such a word they are still not reported.
+- **Grouped IDs:** the label that allows a grouped National ID now also
+  matches `national_id`, "ID number" and "NID".
+- **Record numbers:** "ملف المريض رقم ...", "patient file no." and "patient
+  record number" are recognised. "File No." alone is not.
+- **Fix, affects 0.16.0 and earlier:** the record-number detector redacted
+  the word after its label when no number followed: "the medical record
+  shows improvement" lost "shows", "MRN pending review" lost "pending". A
+  record number must now contain a digit.
+- **Fix, affects 0.16.0 and earlier:** a role noun with no colon redacted
+  whatever came next as a name: "المريض جاهز للخروج" lost "جاهز", "المراجعة
+  تبين النتائج" lost "تبين النتائج". After "المريض", "المراجع", "الموظف" and
+  "الطبيب" a name is now reported only if one of the following words is a
+  known name or a name particle, or the role is written as a label
+  ("المريض: ...", "اسم المريض ..."). **Trade-off:** an unknown name straight
+  after a bare role noun ("المريض هذال الغشام") is no longer found. On the
+  realistic benchmark this lowers Arabic-name coverage from 86.2% to 84.6%
+  (held-out names 55.8% to 48.2%). The benchmark has no sentences of the
+  first kind, so it shows the cost of this fix and not its benefit.
+- **Fix, affects 0.16.0 and earlier:** the digit alphabet "0123456789", common
+  in source code, was reported as a landline.
+- Benchmark after these changes: 94.2% of all values (was 92.1%), mobile
+  97.9% (was 90.1%), landline 100% (was 91.3%), record numbers 94.0% (was
+  86.5%), National ID 96.4% (was 94.3%). False positives unchanged at 8.0 per
+  1,000 documents. The layouts added here are ones the benchmark already
+  listed as missed, so part of this gain is the detectors catching up with
+  their own test.
 
 ## 0.16.0
 One new detector, on by default. It changes default behaviour: labelled dates
