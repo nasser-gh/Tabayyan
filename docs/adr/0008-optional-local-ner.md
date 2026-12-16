@@ -39,15 +39,15 @@ they also scored lower. The two with a licence:
 | Benchmark, all names | 84.9% | 95.0% | 95.0% |
 | Benchmark, names outside the lexicon | 48.9% | 85.1% | 83.7% |
 | Benchmark, false alarms per 1,000 documents (names) | 0 | 5.5 | 10.5 |
-| Newswire, model alone: names covered | 20.8% | 93.4% (*) | 80.3% |
-| Newswire, model alone: detections on a person | 91.8% | 95.9% (*) | 93.3% |
+| Newswire, model alone: names covered | 20.8% | not given (*) | 80.3% |
+| Newswire, model alone: detections on a person | 91.8% | not given (*) | 93.3% |
 
 Model A is `CAMeL-Lab/bert-base-arabic-camelbert-msa-ner` (Apache-2.0).
 Model B is `SinaLab/ArabicWojood-FlatNER` (MIT).
 
 (*) Model A was fine-tuned on ANERcorp, the corpus this newswire test is
-drawn from. Its newswire figures are not an independent result and should
-not be quoted as one. Model B was trained on a different corpus.
+drawn from. Its score there is not an independent result, so it is left out
+of this record. Model B was trained on a different corpus.
 
 How to read the table:
 
@@ -123,8 +123,8 @@ anyone who does not ask for it.
 - The "detection aid, not a compliance guarantee" statement applies with more
   force. A model's misses cannot be enumerated the way a rule's can.
 - Published figures must keep the two modes apart. Core figures are quoted
-  without the model. Any figure with a model names the model, and newswire
-  figures for a model trained on that newswire are not quoted.
+  without the model. Any figure with a model names the model, and a model is
+  not scored on text it was trained on.
 - Maintenance: the extra adds a test job that needs the libraries, and
   breakage in upstream libraries becomes possible in that job only.
 
@@ -148,7 +148,7 @@ anyone who does not ask for it.
 
 - Which tested model the documentation lists first. On this evidence model A
   is the simpler choice: standard layout, fewer false alarms, a tie on the
-  neutral benchmark. Its newswire figure must not be quoted.
+  neutral benchmark.
 - Whether to measure on independent Saudi business text. None is public;
   until some exists, the benchmark figure with a model remains a
   development-set figure.
