@@ -103,14 +103,36 @@ def _label_before(text: str, start: int, spans: list, window: int = _CONTEXT_WIN
                for _, ke in spans)
 
 
+_UNLABELLED_ID_SHAPE = re.compile(r"\d{4}([ \-])\d{4}\1\d{2}")
+
+
+def _part_of_a_longer_token(text: str, start: int, end: int) -> bool:
+    """The number is glued to something: "12:1010 8645 42", "ORD-1010-8645-42".
+
+    A decimal, a time, a date or a range touching it, a code that continues
+    with a dash or an underscore, or a letter with no space in between.
+    """
+    before, before2 = text[start - 1:start], text[start - 2:start - 1]
+    after, after2 = text[end:end + 1], text[end + 1:end + 2]
+    if before in ("-", "_") or before.isalpha() or after in ("-", "_") or after.isalpha():
+        return True
+    return ((before in (".", ":", "/", ",", "+") and before2.isdigit())
+            or (after in (".", ":", "/", ",") and after2.isdigit()))
+
+
 class SaudiNationalIdDetector(Detector):
     name = "saudi_national_id"
     _pattern = re.compile(r"(?<!\d)([12]\d{9})(?!\d)")
     # Grouped form, e.g. "1010 8645 42". An ID has no standard grouping, and
     # one in ten random 10-digit runs passes the checksum, so grouped digits
-    # are accepted only next to an ID label. Boundaries are also stricter
-    # than the contiguous form: a digit group on either side means this is a
-    # slice of a longer number (a card PAN written in fours).
+    # in any layout are accepted only next to an ID label. Boundaries are
+    # also stricter than the contiguous form: a digit group on either side
+    # means this is a slice of a longer number (a card PAN written in fours).
+    #
+    # One layout is accepted with no label: four, four, two ("1010 8645 42",
+    # "1010-8645-42"). Phone numbers, dates, times and card numbers are not
+    # written that way, so little else has this shape; what does is still
+    # cut to one in fifty by the first digit and the checksum together.
     _grouped_context = _ci(
         r"(?:national[\s_]*id|\bid\b|(?<![A-Za-z])nid(?![A-Za-z])|id[\s_]*(?:number|no)\b|identity|iqama"
         r"|resident\s*permit"
@@ -132,23 +154,35 @@ class SaudiNationalIdDetector(Detector):
                 start=m.start(1), end=m.end(1), value=value, detector=self.name,
                 notes="checksum-valid; not verified against any registry",
             )
-        labels = [m.span() for m in self._grouped_context.finditer(norm)]
-        for m in self._grouped.finditer(norm) if labels else ():
+        labels = None
+        for m in self._grouped.finditer(norm):
             raw = m.group(1)
             if raw.isdigit():
                 continue  # contiguous form is handled above
-            if not _one_separator_style(raw) or not _near(m.start(1), m.end(1), labels):
+            if not _one_separator_style(raw):
                 continue
             value = _digits(raw)
             if not saudi_id_is_valid(value):
+                continue
+            if labels is None:
+                labels = [c.span() for c in self._grouped_context.finditer(norm)]
+            if _near(m.start(1), m.end(1), labels):
+                confidence = Confidence.HIGH
+                notes = "checksum-valid, grouped digits next to an ID label; not verified against any registry"
+            elif (_UNLABELLED_ID_SHAPE.fullmatch(raw)
+                  and not _part_of_a_longer_token(norm, m.start(1), m.end(1))):
+                confidence = Confidence.MEDIUM
+                notes = ("checksum-valid, grouped four-four-two with no ID label; "
+                         "not verified against any registry")
+            else:
                 continue
             is_iqama = value[0] == "2"
             yield Match(
                 entity_type=EntityType.SAUDI_IQAMA if is_iqama else EntityType.SAUDI_NATIONAL_ID,
                 category=Category.NATIONAL_IDENTIFIER,
-                confidence=Confidence.HIGH,
+                confidence=confidence,
                 start=m.start(1), end=m.end(1), value=value, detector=self.name,
-                notes="checksum-valid, grouped digits next to an ID label; not verified against any registry",
+                notes=notes,
             )
 
 

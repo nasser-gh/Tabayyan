@@ -87,8 +87,8 @@ def test_grouped_id_after_more_label_spellings(text, value):
     assert ("saudi_national_id", value) in found(text)
 
 
-def test_grouped_id_still_needs_a_label():
-    assert found("1394 0035 35;Majid Omar") == [("latin_name", "Majid Omar")]
+def test_grouped_id_in_other_layouts_still_needs_a_label():
+    assert found("13940 03535;Majid Omar") == [("latin_name", "Majid Omar")]
 
 
 # --- medical record numbers --------------------------------------------------

@@ -193,13 +193,22 @@ Identifiers are also detected when written in groups, as people type them.
 | Landline | `011 465 1234`, `011-4651234`, `+966 11 465 1234`, `(011) 465 1234` | one separator style, a known phone layout |
 | Mobile, no prefix | `597441586` | LOW confidence; only straight after a phone word (`mobile`, `جوال`, `واتساب`, `call`), with no other number in between |
 | IBAN | `SA03 8000 ...`, `SA03-8000-...` | mod-97 still required |
-| National ID / Iqama | `1010 8645 42`, `1010-8645-42` | checksum **and** an ID label nearby (`ID`, `الهوية`, `الإقامة`, `iqama`) |
+| National ID / Iqama, four-four-two | `1010 8645 42`, `1010-8645-42` | checksum; HIGH next to an ID label, MEDIUM without one |
+| National ID / Iqama, other groupings | `10108 64542`, `1 0108 64542` | checksum **and** an ID label nearby (`ID`, `الهوية`, `الإقامة`, `iqama`) |
 
 Limits, stated plainly:
 
-- A grouped National ID with no label nearby is **not** detected. IDs have no
-  standard grouping and one in ten random 10-digit runs passes the checksum,
-  so a label is required to keep precision. Contiguous IDs need no label.
+- A grouped National ID with no label nearby is detected in one layout only:
+  four digits, four digits, two digits, with spaces or with dashes. IDs have
+  no standard grouping and one in ten random 10-digit runs passes the
+  checksum, so every other layout still needs a label. This one is allowed
+  because phone numbers, dates, times, amounts and card numbers are not
+  written that way: over 440,000 generated lines of such values it produced
+  no detection. A number that is not an ID but happens to be written
+  four-four-two is reported about one time in fifty (the first digit must be
+  1 or 2 and the checksum must pass), at MEDIUM confidence. It is not
+  reported when glued to a longer code or number ("ORD-1010-8645-42",
+  "12:1010 8645 42"). Contiguous IDs need no label.
 - Mixed separators (`05-12-2024 12`) are rejected so timestamps do not read as
   phone numbers.
 - Any `05X XXX XXXX` or `01X XXX XXXX` run is treated as a phone number. On

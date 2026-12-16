@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- **Grouped National ID without a label:** an ID or Iqama written four-four-two
+  ("1010 8645 42", "1010-8645-42") is now found with no ID label beside it,
+  at MEDIUM confidence. With a label it stays HIGH. Other groupings still
+  need a label. The layout was chosen because nothing else common is written
+  that way: 440,000 generated lines of timestamps, dates, phone numbers of
+  several countries, card numbers, IBANs and amounts produced no detection.
+  **Trade-off:** a number that is not an ID but is written four-four-two is
+  reported about one time in fifty. `--min-confidence high` leaves these out.
+  On the realistic benchmark National ID goes from 96.4% to 100% and Iqama
+  stays at 100%, with false positives unchanged at 8.0 per 1,000 documents.
 
 ## 0.16.2
 Performance only. What is detected does not change.

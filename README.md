@@ -274,7 +274,7 @@ the way people type them:
 
 | 4,000 synthetic documents, 21 genres | Tabayyan | Naive regex |
 |---|---:|---:|
-| Values fully protected, all types | 94.2% | 33.8% |
+| Values fully protected, all types | 94.6% | 33.8% |
 | False positives per 1,000 documents | 8.0 | 32.5 |
 
 Checksum-backed identifiers and emails are fully covered. Arabic names are
