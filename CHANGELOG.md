@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+
+## 0.17.0
+One change to default behaviour: a National ID written four-four-two is found
+without a label.
+
 - **Grouped National ID without a label:** an ID or Iqama written four-four-two
   ("1010 8645 42", "1010-8645-42") is now found with no ID label beside it,
   at MEDIUM confidence. With a label it stays HIGH. Other groupings still
