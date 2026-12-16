@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+
+## 0.19.1
+A fix for the optional NER detector. The core is unchanged.
+
 - **NER detector:** marks on neighbouring words are reported as one name.
   A model can mark the two words of a name separately; they came back as two
   matches. Both were covered, so nothing was exposed, but the name was split.
