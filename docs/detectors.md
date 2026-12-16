@@ -75,6 +75,8 @@ is ambiguous when it is also an ordinary word: "عمر" (age), "سارة"
   half a name visible. It does not apply to ambiguous or brand family names.
 - A name with both parts outside the lexicon and no title, label or particle
   is still missed ("هذال الغشام").
+- For names the rules cannot reach, an optional local NER model can be added;
+  see [ner.md](ner.md). It is off by default and experimental.
 - The lexicon is strongest on Saudi names. Names from the wider Arab world
   were added later and are covered less densely. Foreign names written in
   Arabic letters ("جون سميث") are not in it.

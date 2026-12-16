@@ -1,7 +1,7 @@
 # ADR 0008 — Optional local NER for person names
 
-**Status:** Proposed. No code yet; this record is for review before any is
-written.
+**Status:** Accepted (experimental API). Implemented in
+`tabayyan.integrations.ner`; usage in [docs/ner.md](../ner.md).
 
 ## Context
 
@@ -143,6 +143,21 @@ anyone who does not ask for it.
   rejected; it needs converted model files and can follow once the interface
   has settled.
 - **A zero-shot model (GLiNER family).** Not measured. Left open.
+
+## Implementation notes
+
+- The detector supports the standard `transformers` token-classification
+  layout. Model B needs its own model class and a vocabulary taken from its
+  base model, so it was measured for this record but is not loadable by the
+  detector as published.
+- Where a model span and a rule span overlap, one match covering both is
+  reported. The engine keeps one of two overlapping matches, so without this
+  a disagreement about where a name ends would leave part of it exposed.
+- Measured with the implemented detector and model A on the benchmark:
+  Arabic names 84.9% to 96.1%, names outside the lexicon 48.9% to 88.4%,
+  7.2 false alarms on names per 1,000 documents, about 18 documents per
+  second. Every match of every other type was identical with and without
+  the model.
 
 ## Open questions
 

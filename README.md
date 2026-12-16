@@ -382,6 +382,28 @@ It complements Presidio (adds what it lacks, no duplication) and is
 parity-tested against the standalone engine. See
 [docs/presidio.md](docs/presidio.md).
 
+## Optional: a local NER model for names (experimental)
+
+Names with no title, no label and no part in the lexicon are the rules' blind
+spot. `pip install "tabayyan[ner]"` adds a detector that runs a NER model
+**you supply, from a local directory**. It is off unless you add it, it never
+downloads anything, it loads safetensors weights only, and the core stays
+free of dependencies.
+
+```python
+from tabayyan import DetectionEngine
+from tabayyan.detectors import default_detectors
+from tabayyan.integrations.ner import NerNameDetector
+
+engine = DetectionEngine([*default_detectors(), NerNameDetector("/models/arabic-ner")])
+```
+
+On the realistic benchmark with one Apache-2.0 model, Arabic names went from
+84.9% to 96.1% covered, at about 18 documents per second instead of several
+thousand, and with 7 false alarms on names per 1,000 documents. That is a
+development-set figure from one run. How to prepare a model safely, what was
+measured and the limits: [docs/ner.md](docs/ner.md).
+
 ## Performance
 
 Single-threaded, default detector set, on synthetic text:

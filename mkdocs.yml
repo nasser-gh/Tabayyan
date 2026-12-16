@@ -15,6 +15,7 @@ nav:
   - Middleware & audit: middleware.md
   - Residency policy: residency-policy.md
   - Presidio integration: presidio.md
+  - Optional NER for names: ner.md
   - Configuration: config.md
   - Plugins: plugins.md
   - Writing a detector: detector-guide.md

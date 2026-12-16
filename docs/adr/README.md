@@ -13,4 +13,4 @@ Context → Decision → Consequences. New decisions are added as numbered files
 | [0005](0005-unicode-normalization-philosophy.md) | Unicode normalization philosophy |
 | [0006](0006-detector-validator-separation.md) | Detector / validator separation |
 | [0007](0007-declarative-residency-policy.md) | Declarative residency policy |
-| [0008](0008-optional-local-ner.md) | Optional local NER for person names *(proposed)* |
+| [0008](0008-optional-local-ner.md) | Optional local NER for person names |
