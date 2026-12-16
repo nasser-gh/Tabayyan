@@ -124,7 +124,7 @@ Details in [playground/README.md](playground/README.md).
 
 ## Status
 
-Public release (v0.17.0). The pre-1.0 version numbers track development
+Public release (v0.17.1). The pre-1.0 version numbers track development
 milestones — the CHANGELOG documents each. Expect the API to stabilise
 toward 1.0. What's covered by versioning and what's still experimental is
 spelled out in [docs/api-stability.md](docs/api-stability.md).
@@ -274,7 +274,7 @@ the way people type them:
 
 | 4,000 synthetic documents, 21 genres | Tabayyan | Naive regex |
 |---|---:|---:|
-| Values fully protected, all types | 94.6% | 33.8% |
+| Values fully protected, all types | 94.7% | 33.8% |
 | False positives per 1,000 documents | 8.0 | 32.5 |
 
 Checksum-backed identifiers and emails are fully covered. Arabic names are
@@ -286,6 +286,12 @@ birth are covered when a birth label stands beside them and not otherwise
 digits with no prefix and no phone word beside them. The
 report lists every format with its own rate. It is still synthetic, and the
 corpus was written by the same project as the detectors.
+
+One test uses data the project did not write: human-annotated Arabic newswire,
+where most names are non-Saudi or foreign. There the Arabic name detector
+fully covers about one person name in six, and about 93% of what it reports
+is a person. See [docs/detectors.md](docs/detectors.md) for the figures and
+their limits.
 
 Validators are independently cross-checked: National ID against
 [alhazmy13/Saudi-ID-Validator](https://github.com/alhazmy13/Saudi-ID-Validator),
@@ -488,7 +494,8 @@ tabayyan/
 - **v0.16.0** — dates of birth after a birth label, Gregorian and Hijri: new `date_of_birth` detector and entity type.
 - **v0.16.1** — more phone layouts and record-number labels; fixes for ordinary words redacted after "medical record" and after role nouns such as "المريض".
 - **v0.16.2** — scanning about three times faster, with identical output.
-- **v0.17.0** *(current)* — a National ID or Iqama grouped four-four-two ("1010 8645 42") is found without an ID label, at medium confidence.
+- **v0.17.1** *(current)* — Arabic names: fewer wrong detections in running text, after the first test on data the project did not write (human-annotated Arabic newswire). Details in `docs/detectors.md`.
+- **v0.17.0** — a National ID or Iqama grouped four-four-two ("1010 8645 42") is found without an ID label, at medium confidence.
 - **Toward 1.0** — the verification, API-stability, and governance foundations are in place; 1.0 is a stabilization milestone rather than a feature one.
 
 ### After 1.0
