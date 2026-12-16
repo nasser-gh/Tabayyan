@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.18.0
 Arabic names: a larger lexicon, covering names from the wider Arab world.
 
 - **Lexicon:** about 575 words to about 1,370. Added given names and families
