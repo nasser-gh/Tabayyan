@@ -75,8 +75,9 @@ is ambiguous when it is also an ordinary word: "عمر" (age), "سارة"
   half a name visible. It does not apply to ambiguous or brand family names.
 - A name with both parts outside the lexicon and no title, label or particle
   is still missed ("هذال الغشام").
-- The lexicon is Saudi-centred. Names common elsewhere in the Arab world are
-  less well covered.
+- The lexicon is strongest on Saudi names. Names from the wider Arab world
+  were added later and are covered less densely. Foreign names written in
+  Arabic letters ("جون سميث") are not in it.
 - Latin-script names are not detected.
 
 **Check on real text.** The benchmark corpus is synthetic, so the lexicon was
@@ -96,19 +97,28 @@ CLEANANERCorp, Arabic newswire with person names marked by human annotators
 (2,685 names) was used to find and fix mistakes; the test part (897 names)
 was held out.
 
-| Held-out test part, 897 person names | 0.17.0 | after the fixes |
-|---|---|---|
-| Names fully covered | 17.1% | 15.8% |
-| Names partly covered | 4.7% | 4.7% |
-| Detections that point at a person | 85.1% (194 of 228) | 92.7% (191 of 206) |
-| Detections on something else | 34 | 15 |
+| Held-out test part, 897 person names | 0.17.0 | 0.17.1 (fixes) | larger lexicon |
+|---|---|---|---|
+| Names fully covered | 17.1% | 15.8% | 20.8% |
+| Names partly covered | 4.7% | 4.7% | 4.5% |
+| Detections that point at a person | 85.1% (194 of 228) | 92.7% (191 of 206) | 91.8% (235 of 256) |
+| Detections on something else | 34 | 15 | 21 |
+
+The last column adds names from the wider Arab world to the lexicon (about
+575 words to about 1,370) and two-word given names such as "ضيف الله" and
+"علاء الدين". The names were written from general knowledge, not copied from
+the test data; the training part was used to see which kinds of names were
+missing and to catch new mistakes. On the training part coverage went from
+21.4% to 27.0% and precision from 96.2% to 95.5%.
 
 On the training part the same change moved precision from 83.6% to 96.2%
 with coverage level (21.5% to 21.4%).
 
 How to read it:
 
-- **About one person name in six is found on general Arabic news.** The
+- **About one person name in five is found on general Arabic news** (one in
+  six before the larger lexicon). Most of what is still missed is foreign
+  names written in Arabic letters, which a name list cannot cover. The
   benchmark's 85% is for Saudi names in business text, written by the
   project. News is mostly non-Saudi and foreign names, bare surnames and
   public figures. Neither number is the rate on your data; the true rate for
@@ -119,7 +129,8 @@ How to read it:
   "باسم" in "المتحدث باسم الجيش" was read as a name label, and places named
   after people were reported. These are fixed, and they cost a little
   coverage on the held-out part.
-- The test part was scored three times while the fixes were made. No rule was
+- The test part was scored three times while the fixes were made, and once
+  more for the larger lexicon. No rule was
   written from its errors, but one change (a title before a name) was
   prompted by its coverage figure and then worked out on the training part.
   Treat the final figures as slightly optimistic for that reason.
