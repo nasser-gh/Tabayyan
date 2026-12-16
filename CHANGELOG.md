@@ -1,6 +1,23 @@
 # Changelog
 
 ## Unreleased
+Arabic names: a larger lexicon, covering names from the wider Arab world.
+
+- **Lexicon:** about 575 words to about 1,370. Added given names and families
+  common in Egypt, the Levant, Iraq, the Gulf states, Yemen and the Maghreb.
+  Written from general knowledge of Arabic names; nothing was copied from a
+  dataset. Names that are also ordinary words ("خيري", "حلمي", "التونسي",
+  "حداد") are in the ambiguous lists and never count alone.
+- **Two-word given names:** "ضيف الله", "عطا الله", "علاء الدين", "نور الدين"
+  and the like are read as one given name. Pairs that are also sentences or
+  sayings ("حمد الله", "عماد الدين") are left out.
+- **Independent test** (held-out part of CLEANANERCorp, 897 person names):
+  names fully covered 15.8% to 20.8%; detections that point at a person 92.7%
+  to 91.8% (wrong detections 15 to 21). Most remaining misses are foreign
+  names written in Arabic letters.
+- Realistic benchmark unchanged: Arabic names 84.9%, all types 94.7%, false
+  positives 8.0 per 1,000 documents. The benchmark's held-out names are still
+  kept out of the lexicon, so its figures do not move with the lexicon.
 
 ## 0.17.1
 Arabic names: fewer wrong detections in running text, found by the first test

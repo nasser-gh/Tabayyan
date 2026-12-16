@@ -289,7 +289,7 @@ corpus was written by the same project as the detectors.
 
 One test uses data the project did not write: human-annotated Arabic newswire,
 where most names are non-Saudi or foreign. There the Arabic name detector
-fully covers about one person name in six, and about 93% of what it reports
+fully covers about one person name in five, and about 92% of what it reports
 is a person. See [docs/detectors.md](docs/detectors.md) for the figures and
 their limits.
 

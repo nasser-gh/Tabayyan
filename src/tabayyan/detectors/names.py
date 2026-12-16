@@ -28,6 +28,8 @@ from typing import Iterable
 from ..entities import Category, Confidence, EntityType, Match
 from .base import Detector
 from .name_lexicon import (
+    COMPOUND_ALLAH,
+    COMPOUND_DIN,
     NOT_A_GIVEN,
     BRAND_FAMILIES, FAMILY_AMBIGUOUS, FAMILY_STRONG, GIVEN_AMBIGUOUS, GIVEN_STRONG,
     GUARD_PROCLITICS, NOT_A_PERSON_AFTER, NOT_A_SURNAME, PARTICLES, PROCLITICS,
@@ -376,7 +378,7 @@ def _could_be_surname(word: str, raw: str = "") -> bool:
 
 # Endings that mark a verb or a noun with a pronoun attached ("كلمت",
 # "راجعنا", "قالوا", "رقمه"), not a given name.
-_NOT_GIVEN_ENDINGS = ("ت", "نا", "وا", "تم", "ه", "ها", "هم", "ني", "كم")
+_NOT_GIVEN_ENDINGS = ("ت", "نا", "وا", "تم", "ه", "ها", "هم", "ني", "كم", "ون")
 _MAX_GIVEN_BEFORE = 2
 
 
@@ -424,9 +426,28 @@ def _is_not_a_person_context(word: str) -> bool:
     return len(word) > 3 and word[0] in GUARD_PROCLITICS and word[1:] in NOT_A_PERSON_AFTER
 
 
+def _merge_compounds(text: str, tokens: list) -> list:
+    """Join "ضيف الله" and "علاء الدين" into one unambiguous given name."""
+    if "الله" not in text and "الدين" not in text:
+        return tokens
+    merged: list = []
+    for start, end, cls in tokens:
+        second = text[start:end]
+        if merged and second in ("الله", "الدين"):
+            p_start, p_end, _p_cls = merged[-1]
+            first = fold(text[p_start:p_end])
+            openers = COMPOUND_ALLAH if second == "الله" else COMPOUND_DIN
+            if first in openers and _JOIN.fullmatch(text, p_end, start):
+                merged[-1] = (p_start, end, ("G", 0))
+                continue
+        merged.append((start, end, cls))
+    return merged
+
+
 def _lexicon_spans(text: str) -> "list[tuple[int, int]]":
     """Spans of names found through the lexicon."""
-    tokens = [(m.start(), m.end(), _classify(m.group(0))) for m in _LEX_TOKEN.finditer(text)]
+    tokens = _merge_compounds(
+        text, [(m.start(), m.end(), _classify(m.group(0))) for m in _LEX_TOKEN.finditer(text)])
     spans: list = []
     i, n = 0, len(tokens)
     while i < n:
