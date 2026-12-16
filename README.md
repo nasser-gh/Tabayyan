@@ -519,6 +519,12 @@ never** commit real personal data. Releases follow [RELEASE.md](RELEASE.md);
 supported environments are listed in [docs/compatibility.md](docs/compatibility.md),
 and the design rationale lives in the [ADRs](docs/adr/README.md).
 
+## Security
+
+Found a vulnerability? Report it privately, not in a public issue. The
+[security policy](.github/SECURITY.md) explains how, what to expect, and what
+counts as a vulnerability. Use synthetic data only in any report.
+
 ## License
 
 [Apache-2.0](LICENSE). Copyright 2026 Nasser AlGhamdi and Tabayyan contributors.
