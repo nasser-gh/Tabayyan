@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.17.1
 Arabic names: fewer wrong detections in running text, found by the first test
 on data the project did not write.
 

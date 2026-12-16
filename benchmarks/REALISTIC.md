@@ -1,6 +1,6 @@
 # Realistic-phrasing benchmark
 
-tabayyan 0.17.0, seed=2026, 4000 synthetic documents from 77 templates in 21 genres, 7425 target values. Regenerate with `python benchmarks/realistic.py --write`.
+tabayyan 0.17.1, seed=2026, 4000 synthetic documents from 77 templates in 21 genres, 7425 target values. Regenerate with `python benchmarks/realistic.py --write`.
 
 Every value is fabricated. This measures behaviour on **synthetic text with
 realistic phrasing**, not on real traffic. Read [Limits](#limits) before
@@ -10,14 +10,14 @@ quoting a number.
 
 |  | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 94.6% | 33.8% |
+| Supported types: values fully protected | 94.7% | 33.8% |
 | Supported types: partially exposed | 0.0% | 0.0% |
-| Supported types: missed | 5.4% | 66.2% |
-| All types incl. unsupported: fully protected | 94.6% | 33.8% |
+| Supported types: missed | 5.3% | 66.2% |
+| All types incl. unsupported: fully protected | 94.7% | 33.8% |
 | False positives per 1,000 documents | 8.0 | 32.5 |
 | Documents with at least one false positive | 0.8% | 3.2% |
 | Precision (detections that hit a real value) | 99.5% | 95.1% |
-| Detections that also swallow surrounding text | 0.3% | 0.0% |
+| Detections that also swallow surrounding text | 0.0% | 0.0% |
 
 *Supported types* are the ones Tabayyan claims to detect; at present that
 is every type in the corpus, so the two rows are equal. A supported type is
@@ -41,7 +41,7 @@ purpose, though they are a network identifier rather than personal data.
 | cr | 208 | 208 | 0 | 0 | 100.0% | 94.7% |
 | mrn | 415 | 390 | 0 | 25 | 94.0% | 94.0% |
 | ip | 52 | 52 | 0 | 0 | 100.0% | 100.0% |
-| name_ar | 1351 | 1143 | 0 | 208 | 84.6% | 84.6% |
+| name_ar | 1351 | 1147 | 2 | 202 | 84.9% | 84.9% |
 | name_en | 571 | 535 | 0 | 36 | 93.7% | 93.7% |
 | dob | 568 | 466 | 0 | 102 | 82.0% | 82.0% |
 
@@ -105,12 +105,12 @@ caught.
 | mrn | رقم الملف الطبي 483920 | 90 | 100.0% | 0 | 0 |
 | mrn | ملف المريض رقم 483920 | 31 | 100.0% | 0 | 0 |
 | ip | private IPv4 | 52 | 100.0% | 0 | 0 |
-| name_ar | given only | 135 | 60.7% | 0 | 53 |
-| name_ar | given + family | 477 | 77.6% | 0 | 107 |
+| name_ar | given only | 135 | 63.7% | 0 | 49 |
+| name_ar | given + family | 477 | 78.4% | 0 | 103 |
 | name_ar | given given family | 275 | 82.5% | 0 | 48 |
-| name_ar | given bin given family | 226 | 100.0% | 0 | 0 |
+| name_ar | kunya (أبو/أم) | 73 | 97.3% | 0 | 2 |
+| name_ar | given bin given family | 226 | 99.1% | 2 | 0 |
 | name_ar | given bint given family | 165 | 100.0% | 0 | 0 |
-| name_ar | kunya (أبو/أم) | 73 | 100.0% | 0 | 0 |
 | name_en | Given Family | 358 | 92.5% | 0 | 27 |
 | name_en | Given Given Family | 109 | 92.7% | 0 | 8 |
 | name_en | UPPERCASE | 53 | 98.1% | 0 | 1 |
@@ -143,8 +143,8 @@ caught.
 | cr | labeled | 208 | 100.0% |
 | mrn | labeled | 415 | 94.0% |
 | ip | labeled | 52 | 100.0% |
-| name_ar | bare | 519 | 80.0% |
-| name_ar | labeled | 832 | 87.5% |
+| name_ar | bare | 519 | 79.6% |
+| name_ar | labeled | 832 | 88.2% |
 | name_en | bare | 259 | 89.6% |
 | name_en | labeled | 312 | 97.1% |
 | dob | bare | 102 | 0.0% |
@@ -159,9 +159,9 @@ first row and the last, depending on how common the names in it are.
 
 | Names drawn from | Values | Protected % | Partial | Missed |
 |---|---:|---:|---:|---:|
-| common names only | 811 | 96.9% | 0 | 25 |
-| one common part, one held-out part | 264 | 84.8% | 0 | 40 |
-| held-out names only | 276 | 48.2% | 0 | 143 |
+| common names only | 811 | 97.2% | 0 | 23 |
+| one common part, one held-out part | 264 | 84.8% | 2 | 38 |
+| held-out names only | 276 | 48.9% | 0 | 141 |
 
 ## Latin-script names: inside and outside the lexicon
 
@@ -181,16 +181,16 @@ in four styles (Al-Qahtani, Alqahtani, Al Qahtani, AlQahtani).
 |---|---:|---:|
 | bank_ar | 208 | 92.8% |
 | bank_en | 104 | 100.0% |
-| chat_ar | 1144 | 95.0% |
+| chat_ar | 1144 | 94.9% |
 | chat_en | 310 | 95.8% |
-| chat_mixed | 156 | 90.4% |
+| chat_mixed | 156 | 89.7% |
 | clinical_ar | 624 | 96.0% |
 | clinical_en | 517 | 86.8% |
 | clinical_mixed | 208 | 96.2% |
 | csv | 568 | 84.0% |
-| email_ar | 676 | 97.8% |
+| email_ar | 676 | 97.6% |
 | email_en | 676 | 99.4% |
-| hr_ar | 676 | 93.6% |
+| hr_ar | 676 | 94.7% |
 | hr_en | 156 | 94.2% |
 | invoice_ar | 104 | 100.0% |
 | invoice_en | 156 | 100.0% |
@@ -208,8 +208,8 @@ Tabayyan: 32 across 4000 documents. Naive regex: 130.
 |---|---:|---:|
 | order | 20 | 129 |
 | tracking | 11 | 0 |
-| session | 0 | 1 |
 | serial | 1 | 0 |
+| session | 0 | 1 |
 
 | Flagged as (Tabayyan) | Count |
 |---|---:|
@@ -226,7 +226,7 @@ past it. The value is protected, but ordinary words are redacted with it.
 
 | Flagged as | Count | Example (whole detected span) |
 |---|---:|---|
-| arabic_name | 22 | `المستفيد أبو مشعل` |
+| arabic_name | 3 | `أم تركي المحترم` |
 
 ## Examples of what is missed
 
@@ -237,8 +237,10 @@ Synthetic values, shown so the gaps are concrete.
 | mobile | 5XXXXXXXX (no zero) | missed | `كلم قماشة فلمبان على 566124157 او على الثا` |
 | mrn | File No. 483920 (no 'medical') | missed | `d Alqahtani, File No. 637711, DOB 1994-1` |
 | name_ar | given + family | missed | `جوال ثامر العثيم هو 05455681` |
-| name_ar | given only | missed | `بيانات الموظف ⏎ الاسم: ضاوي ⏎ رقم الهوية:` |
+| name_ar | given only | missed | `175442,246915 ⏎ 0146133,لطيفة,0595147865,` |
 | name_ar | given given family | missed | `الأخ مطلق مرزوق الشثري المحترم ⏎ مرف` |
+| name_ar | given bin given family | partial | `meeting مع رده بن هذال القرني بكرة، رقمه ` |
+| name_ar | kunya (أبو/أم) | missed | `الأخ أم غازي المحترم ⏎ مرف` |
 | name_en | Given Family | missed | `Offer letter for Manahi Alqasabi (Iqama 2279` |
 | name_en | Given Given Family | missed | `Ayedh Marzouq Al-Mazrou \| 26/09/197` |
 | name_en | UPPERCASE | missed | `AWADH ALMUHAIDIB will pick i` |
