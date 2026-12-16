@@ -124,7 +124,7 @@ Details in [playground/README.md](playground/README.md).
 
 ## Status
 
-Public release (v0.17.1). The pre-1.0 version numbers track development
+Public release (v0.18.0). The pre-1.0 version numbers track development
 milestones — the CHANGELOG documents each. Expect the API to stabilise
 toward 1.0. What's covered by versioning and what's still experimental is
 spelled out in [docs/api-stability.md](docs/api-stability.md).
@@ -494,7 +494,8 @@ tabayyan/
 - **v0.16.0** — dates of birth after a birth label, Gregorian and Hijri: new `date_of_birth` detector and entity type.
 - **v0.16.1** — more phone layouts and record-number labels; fixes for ordinary words redacted after "medical record" and after role nouns such as "المريض".
 - **v0.16.2** — scanning about three times faster, with identical output.
-- **v0.17.1** *(current)* — Arabic names: fewer wrong detections in running text, after the first test on data the project did not write (human-annotated Arabic newswire). Details in `docs/detectors.md`.
+- **v0.18.0** *(current)* — Arabic name lexicon more than doubled, with names from the wider Arab world and two-word given names ("ضيف الله", "علاء الدين").
+- **v0.17.1** — Arabic names: fewer wrong detections in running text, after the first test on data the project did not write (human-annotated Arabic newswire). Details in `docs/detectors.md`.
 - **v0.17.0** — a National ID or Iqama grouped four-four-two ("1010 8645 42") is found without an ID label, at medium confidence.
 - **Toward 1.0** — the verification, API-stability, and governance foundations are in place; 1.0 is a stabilization milestone rather than a feature one.
 
