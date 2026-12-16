@@ -1,0 +1,1259 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Saudi-aware PII detection & redaction for LLM pipelines">
+      
+      
+      
+      
+        <link rel="prev" href="../presidio/">
+      
+      
+        <link rel="next" href="../config/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/brand/png/tabayyan-icon-32.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Optional NER for names - Tabayyan</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#optional-local-ner-for-names" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Tabayyan" class="md-header__button md-logo" aria-label="Tabayyan" data-md-component="logo">
+      
+  <img src="../assets/brand/tabayyan-glyph-white.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Tabayyan
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Optional NER for names
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="indigo"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Tabayyan" class="md-nav__button md-logo" aria-label="Tabayyan" data-md-component="logo">
+      
+  <img src="../assets/brand/tabayyan-glyph-white.svg" alt="logo">
+
+    </a>
+    Tabayyan
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../detectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detectors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../middleware/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Middleware & audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../residency-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Residency policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../presidio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Presidio integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional NER for names
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional NER for names
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#when-to-use-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When to use it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#get-a-model-onto-the-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get a model onto the machine
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Get a model onto the machine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-pickle-weights-are-refused" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why pickle weights are refused
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-get-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What you get back
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What you get back">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-model-proposes-rules-dispose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The model proposes, rules dispose
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-was-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../detector-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a detector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-stability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API stability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../brand/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REFERENCES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#when-to-use-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When to use it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#get-a-model-onto-the-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get a model onto the machine
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Get a model onto the machine">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-pickle-weights-are-refused" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why pickle weights are refused
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Use
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-get-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What you get back
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What you get back">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-model-proposes-rules-dispose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The model proposes, rules dispose
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-was-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="optional-local-ner-for-names">Optional local NER for names</h1>
+<p><strong>Experimental.</strong> Design and reasons are in
+<a href="../adr/0008-optional-local-ner/">ADR 0008</a>. The interface may change in a
+minor release.</p>
+<p>Tabayyan finds names by rules: a lexicon, titles and labels, and the structure
+of Arabic names. A name with none of these is missed. "كلمت هذال الغشام أمس"
+has no title, no label, no "بن", and neither word is in the lexicon.</p>
+<p><code>NerNameDetector</code> adds a statistical model that reads the context. It is
+<strong>off unless you add it</strong>, it reads a model <strong>from a local directory only</strong>,
+and the rule-based core does not change when you do not use it.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<p>Use it when missing a name costs more than time does: batch redaction,
+document review, preparing a dataset.</p>
+<p>Do not put it in a hot path. On two CPU cores with no GPU it processed about
+18 documents per second on the benchmark, against several thousand per second
+for the core alone.</p>
+<h2 id="install">Install</h2>
+<pre><code class="language-bash">pip install &quot;tabayyan[ner]&quot;
+</code></pre>
+<p>This adds PyTorch, <code>transformers</code> and <code>safetensors</code>. The core still depends
+on the standard library only and imports none of them.</p>
+<h2 id="get-a-model-onto-the-machine">Get a model onto the machine</h2>
+<p>Tabayyan ships no model and downloads none. You choose a model, check its
+licence and where it comes from, and place it in a directory. Any
+token-classification model in the standard <code>transformers</code> layout works if it
+has:</p>
+<ul>
+<li><code>config.json</code> with a person label ending in <code>PER</code>, <code>PERS</code> or <code>PERSON</code>;</li>
+<li>a tokenizer that reports character offsets (<code>tokenizer.json</code>, or a
+  <code>vocab.txt</code> for BERT-style models);</li>
+<li>weights as <strong><code>model.safetensors</code></strong>.</li>
+</ul>
+<p>Tested with:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Licence</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CAMeL-Lab/bert-base-arabic-camelbert-msa-ner</code></td>
+<td>Apache-2.0</td>
+<td>Standard layout. Ships pickle-format weights; convert once (below).</td>
+</tr>
+<tr>
+<td><code>SinaLab/ArabicWojood-FlatNER</code></td>
+<td>MIT</td>
+<td>Needs its own model class and the vocabulary of its base model; not loadable as is. Measured for ADR 0008, not supported by this detector.</td>
+</tr>
+</tbody>
+</table>
+<p>Naming a model here is a record of what was tested. It is not an endorsement,
+and Tabayyan does not vet models.</p>
+<h3 id="why-pickle-weights-are-refused">Why pickle weights are refused</h3>
+<p>Many models are published as <code>pytorch_model.bin</code>. That is a pickle file, and
+loading a pickle can run code. <code>NerNameDetector</code> opens <code>model.safetensors</code>
+only, which holds numbers and nothing else, and refuses a directory that has
+no such file.</p>
+<p>To convert a pickle-format file once, do it in an isolated environment with
+no network, in PyTorch's restricted loading mode:</p>
+<pre><code class="language-python">import torch
+from safetensors.torch import save_file
+
+state = torch.load(&quot;pytorch_model.bin&quot;, map_location=&quot;cpu&quot;, weights_only=True)
+save_file({k: v.contiguous() for k, v in state.items()}, &quot;model.safetensors&quot;)
+</code></pre>
+<p><code>weights_only=True</code> accepts tensors and plain values and rejects anything
+else. Keep <code>config.json</code> and the tokenizer files next to the new file, and
+delete the <code>.bin</code>.</p>
+<h2 id="use">Use</h2>
+<pre><code class="language-python">from tabayyan import DetectionEngine
+from tabayyan.detectors import default_detectors
+from tabayyan.integrations.ner import NerNameDetector
+
+ner = NerNameDetector(&quot;/models/arabic-ner&quot;)        # loads once; reuse it
+engine = DetectionEngine([*default_detectors(), ner])
+
+for match in engine.scan(&quot;كلمت هذال الغشام على 0551234567&quot;):
+    print(match.entity_type.value, match.value, match.detector)
+# arabic_name هذال الغشام ner_name
+# saudi_mobile 0551234567 saudi_mobile
+</code></pre>
+<p>Loading takes several seconds. Build the detector once and keep it.</p>
+<h2 id="what-you-get-back">What you get back</h2>
+<ul>
+<li>The same entity type as the rule-based detector, <code>arabic_name</code>, always at
+  <strong>LOW</strong> confidence.</li>
+<li><code>detector</code> is <code>ner_name</code> and the note says a model produced the match, so
+  an audit can tell a name found by a rule from one found by a model.</li>
+<li>Arabic-script names only. Names in Latin letters are left to the rule-based
+  Latin name detector.</li>
+</ul>
+<h3 id="the-model-proposes-rules-dispose">The model proposes, rules dispose</h3>
+<p>A model also marks email addresses, greetings ("Hi", "Dear") and the word
+after a name. Before anything is reported:</p>
+<ol>
+<li>Only runs of Arabic-script whole words are kept.</li>
+<li>Each is trimmed with the same rules as the name detector.</li>
+<li>Where a model span overlaps a rule span, one match covering both is
+   reported. Without this, a disagreement about where a name ends would leave
+   part of it exposed.</li>
+</ol>
+<p>Other types are untouched. On the benchmark, every non-name match was
+identical with and without the model.</p>
+<h2 id="what-was-measured">What was measured</h2>
+<p>On the project's realistic benchmark (4,000 synthetic documents), Arabic
+names, with <code>CAMeL-Lab/bert-base-arabic-camelbert-msa-ner</code>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Core</th>
+<th>Core + model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Names fully covered</td>
+<td>84.9%</td>
+<td>96.1%</td>
+</tr>
+<tr>
+<td>Names with every part outside the lexicon</td>
+<td>48.9%</td>
+<td>88.4%</td>
+</tr>
+<tr>
+<td>False alarms on names, per 1,000 documents</td>
+<td>0</td>
+<td>7.2</td>
+</tr>
+<tr>
+<td>Documents per second (2 CPU cores)</td>
+<td>about 7,750</td>
+<td>about 18</td>
+</tr>
+</tbody>
+</table>
+<p>Read this with care:</p>
+<ul>
+<li>The benchmark was written by this project, and it is one run with one
+  model. It is a development-set figure, not the rate on your data.</li>
+<li>No figure is given for this model on the independent newswire test used
+  elsewhere in these docs: the model was trained on the corpus that test is
+  drawn from, so the score would not be independent.</li>
+<li>A different model will give different numbers. Measure on your own text.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>A model can be wrong in ways no one can list.</strong> A rule's misses can be
+  described; a model's cannot. It may do worse on names from groups that are
+  rare in its training data.</li>
+<li><strong>Detection aid, not a compliance guarantee.</strong> This applies with more force
+  here than to the rule-based detectors.</li>
+<li><strong>The model directory is content you chose to trust.</strong> Tabayyan narrows the
+  risk (safetensors only, no network, no code from the model repository) and
+  does not remove it. See the <a href="../threat-model/">threat model</a>.</li>
+<li><strong>Not deterministic across environments.</strong> Different library versions or
+  hardware can change a borderline decision. The golden corpus and the
+  determinism guarantee cover the core only.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1477 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Saudi-aware PII detection & redaction for LLM pipelines">
+      
+      
+      
+      
+        <link rel="prev" href="../cli/">
+      
+      
+        <link rel="next" href="../middleware/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/brand/png/tabayyan-icon-32.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Detectors - Tabayyan</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#detectors" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Tabayyan" class="md-header__button md-logo" aria-label="Tabayyan" data-md-component="logo">
+      
+  <img src="../assets/brand/tabayyan-glyph-white.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Tabayyan
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Detectors
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="indigo"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Tabayyan" class="md-nav__button md-logo" aria-label="Tabayyan" data-md-component="logo">
+      
+  <img src="../assets/brand/tabayyan-glyph-white.svg" alt="logo">
+
+    </a>
+    Tabayyan
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../showcase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Showcase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detectors
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Detectors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#arabic-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arabic names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#names-in-latin-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Names in Latin script
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dates-of-birth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dates of birth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#grouped-digits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grouped digits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credentials
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../middleware/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Middleware & audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../residency-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Residency policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../presidio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Presidio integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional NER for names
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../detector-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a detector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../threat-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Threat model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api-stability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API stability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../brand/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compatibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REFERENCES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#arabic-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arabic names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#names-in-latin-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Names in Latin script
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dates-of-birth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dates of birth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#grouped-digits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grouped digits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credentials
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="detectors">Detectors</h1>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Validation</th>
+<th>Confidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saudi National ID / Iqama</td>
+<td>Luhn-variant checksum</td>
+<td>HIGH</td>
+</tr>
+<tr>
+<td>Saudi IBAN</td>
+<td>ISO 13616 mod-97</td>
+<td>HIGH</td>
+</tr>
+<tr>
+<td>Credit card</td>
+<td>Luhn</td>
+<td>HIGH</td>
+</tr>
+<tr>
+<td>Saudi mobile (<code>+966</code>/<code>00966</code>)</td>
+<td>format</td>
+<td>MEDIUM</td>
+</tr>
+<tr>
+<td>Saudi landline (<code>+966 1X</code>)</td>
+<td>format</td>
+<td>MEDIUM</td>
+</tr>
+<tr>
+<td>VAT / tax number (ZATCA TRN)</td>
+<td>15-digit format + keyword context</td>
+<td>MEDIUM</td>
+</tr>
+<tr>
+<td>Email</td>
+<td>format</td>
+<td>MEDIUM</td>
+</tr>
+<tr>
+<td>IP address</td>
+<td>parser-validated</td>
+<td>MEDIUM</td>
+</tr>
+<tr>
+<td>Commercial Registration</td>
+<td>format + keyword context</td>
+<td>LOW</td>
+</tr>
+<tr>
+<td>Passport number</td>
+<td>format + keyword context</td>
+<td>LOW</td>
+</tr>
+<tr>
+<td>Border / visa number</td>
+<td>format + keyword context</td>
+<td>LOW</td>
+</tr>
+<tr>
+<td>National Address (short code)</td>
+<td>format + keyword context</td>
+<td>LOW</td>
+</tr>
+<tr>
+<td>Unified establishment number (700)</td>
+<td>format + keyword context</td>
+<td>LOW</td>
+</tr>
+<tr>
+<td>Medical Record Number</td>
+<td>keyword context (health category)</td>
+<td>LOW</td>
+</tr>
+<tr>
+<td>Arabic personal name</td>
+<td>context rules + name lexicon</td>
+<td>LOW</td>
+</tr>
+<tr>
+<td>Latin-script personal name</td>
+<td>titles, labels, structure + name lexicon</td>
+<td>LOW</td>
+</tr>
+<tr>
+<td>Date of birth</td>
+<td>label-gated, Gregorian and Hijri</td>
+<td>MEDIUM (LOW for a year alone)</td>
+</tr>
+<tr>
+<td>Credential: API key, token, private key, URL password</td>
+<td>recognisable format</td>
+<td>MEDIUM</td>
+</tr>
+<tr>
+<td>Credential: labelled <code>password = …</code> / <code>كلمة المرور: …</code></td>
+<td>label + separator</td>
+<td>LOW</td>
+</tr>
+<tr>
+<td>Lookalike / homoglyph domain</td>
+<td>skeleton + edit distance (opt-in)</td>
+<td>HIGH/MEDIUM</td>
+</tr>
+</tbody>
+</table>
+<p>HIGH is reserved for checksum-backed types. LOW types need contextual
+confirmation before action.</p>
+<h2 id="arabic-names">Arabic names</h2>
+<p>Names are found two ways, and both report LOW confidence.</p>
+<p><strong>Context rules.</strong> A title or label ("السيد", "الدكتور", "اسم المريض:",
+"Name:"), or a particle inside the name (بن, بنت, عبد..., أبو, أم, آل), marks
+what follows as a name. These work for any name, including ones the library
+has never seen. Titles and labels match whole words only.</p>
+<p><strong>Name lexicon.</strong> <code>tabayyan.detectors.name_lexicon</code> holds common Saudi given
+names and family names, each marked either unambiguous or ambiguous. A word
+is ambiguous when it is also an ordinary word: "عمر" (age), "سارة"
+(pleasant), "الشهري" (monthly), "السلمي" (peaceful). The rules:</p>
+<ul>
+<li>A run of name words is reported when it contains an unambiguous name, or is
+  three or more name words long. "علي القحطاني" is a name; "علي الشهري" alone
+  is not, because both words are ambiguous.</li>
+<li>A single word is reported only if it is an unambiguous given name or an
+  unambiguous family name.</li>
+<li>After an unambiguous given name, one following word outside the lexicon is
+  taken as the family name ("محمد الغشام"), unless it is a verb, a function
+  word or a word carrying a conjunction or preposition.</li>
+<li>Nothing is reported after an organisation, place or royal-title word:
+  "مصرف الراجحي", "طريق الملك فهد", "مستشفى سليمان الحبيب". Family names
+  that are also brands need a given name beside them.</li>
+<li>Spelling is folded before lookup: hamza forms of alef, tatweel and vowel
+  marks. "أحمد" and "احمد" are the same entry.</li>
+</ul>
+<p><strong>Limits.</strong></p>
+<ul>
+<li>A name outside the lexicon with no title, label or particle is missed.
+  On the realistic benchmark that is about half of such names.</li>
+<li>A role noun with no colon ("المريض", "المراجع", "الموظف", "الطبيب")
+  introduces a name only if one of the words after it is a known name or a
+  particle. "المريض جاهز للخروج" is ordinary text, and so, to the detector,
+  is "المريض هذال الغشام". Write the role as a label ("المريض: ...",
+  "اسم المريض ...") or use a title to have any name after it covered.</li>
+<li>When the family name is known and the given names are not, up to two
+  unknown words before an unambiguous family name are taken as given names
+  ("مرزوق القرني", "ثامر فلاح الزهراني"). Verbs, titles, prepositions and
+  common nouns are excluded ("كلمت القحطاني", "ملف القحطاني"), but the
+  exclusion is a word list, not a dictionary: an ordinary word outside it
+  that sits directly before a bare family name ("بضاعة الدوسري") is redacted
+  with the name. Measured against the vocabulary of Arabic newswire, about
+  28% of ordinary word occurrences would pass the filter if they stood in
+  that position. This errs toward redacting one word too many over leaving
+  half a name visible. It does not apply to ambiguous or brand family names.</li>
+<li>A name with both parts outside the lexicon and no title, label or particle
+  is still missed ("هذال الغشام").</li>
+<li>For names the rules cannot reach, an optional local NER model can be added;
+  see <a href="../ner/">ner.md</a>. It is off by default and experimental.</li>
+<li>The lexicon is strongest on Saudi names. Names from the wider Arab world
+  were added later and are covered less densely. Foreign names written in
+  Arabic letters ("جون سميث") are not in it.</li>
+<li>Latin-script names are not detected.</li>
+</ul>
+<p><strong>Check on real text.</strong> The benchmark corpus is synthetic, so the lexicon was
+also run over Arabic newswire (the UD Arabic-PADT treebank, 7,664 sentences,
+used for local evaluation only and not redistributed). It produced 642
+detections. A random 100 were labelled by hand by one annotator: 95 pointed
+at a real person, 4 took in a following word that was not part of the name,
+and 1 was not a person. Of the 95, 22 covered only part of the name, almost
+always because the other part was not in the lexicon. Recall on this text was
+not measured. Newswire is not chat or business text, and its names are mostly
+non-Saudi, so read this as a precision check only.</p>
+<p><strong>Independent test.</strong> Every number above comes from text or labels the
+project produced. To get one that does not, the detector was scored on
+CLEANANERCorp, Arabic newswire with person names marked by human annotators
+(used for local evaluation only and not redistributed). The training part
+(2,685 names) was used to find and fix mistakes; the test part (897 names)
+was held out.</p>
+<table>
+<thead>
+<tr>
+<th>Held-out test part, 897 person names</th>
+<th>0.17.0</th>
+<th>0.17.1 (fixes)</th>
+<th>larger lexicon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Names fully covered</td>
+<td>17.1%</td>
+<td>15.8%</td>
+<td>20.8%</td>
+</tr>
+<tr>
+<td>Names partly covered</td>
+<td>4.7%</td>
+<td>4.7%</td>
+<td>4.5%</td>
+</tr>
+<tr>
+<td>Detections that point at a person</td>
+<td>85.1% (194 of 228)</td>
+<td>92.7% (191 of 206)</td>
+<td>91.8% (235 of 256)</td>
+</tr>
+<tr>
+<td>Detections on something else</td>
+<td>34</td>
+<td>15</td>
+<td>21</td>
+</tr>
+</tbody>
+</table>
+<p>The last column adds names from the wider Arab world to the lexicon (about
+575 words to about 1,370) and two-word given names such as "ضيف الله" and
+"علاء الدين". The names were written from general knowledge, not copied from
+the test data; the training part was used to see which kinds of names were
+missing and to catch new mistakes. On the training part coverage went from
+21.4% to 27.0% and precision from 96.2% to 95.5%.</p>
+<p>On the training part the same change moved precision from 83.6% to 96.2%
+with coverage level (21.5% to 21.4%).</p>
+<p>How to read it:</p>
+<ul>
+<li><strong>About one person name in five is found on general Arabic news</strong> (one in
+  six before the larger lexicon). Most of what is still missed is foreign
+  names written in Arabic letters, which a name list cannot cover. The
+  benchmark's 85% is for Saudi names in business text, written by the
+  project. News is mostly non-Saudi and foreign names, bare surnames and
+  public figures. Neither number is the rate on your data; the true rate for
+  Saudi business text lies between them and has not been measured on
+  independent data, because no such labelled data is public.</li>
+<li>Released versions made mistakes this test exposed: "بنت", "عبد" and "أم"
+  matched inside or as ordinary words ("تبنت الحكومة", "أمير أم وزير"),
+  "باسم" in "المتحدث باسم الجيش" was read as a name label, and places named
+  after people were reported. These are fixed, and they cost a little
+  coverage on the held-out part.</li>
+<li>The test part was scored three times while the fixes were made, and once
+  more for the larger lexicon. No rule was
+  written from its errors, but one change (a title before a name) was
+  prompted by its coverage figure and then worked out on the training part.
+  Treat the final figures as slightly optimistic for that reason.</li>
+<li>One annotator's labels, one domain, one run. The labels follow that
+  corpus's own guidelines, which count some nicknames and historical figures
+  as people.</li>
+</ul>
+<h2 id="names-in-latin-script">Names in Latin script</h2>
+<p>Detector <code>latin_name</code>, entity type <code>latin_name</code>, always LOW confidence. Saudi
+business text carries many names in English letters: emails, HR records,
+tickets, clinical notes.</p>
+<p><strong>Titles, greetings and labels.</strong> "Mr. Smith", "Dr Maria Garcia", "Dear John,",
+"Patient Name: Priya Nair", <code>"customer": "..."</code>. These work for any name in
+any language. A role with a colon or with no colon ("Employee: ...",
+"Patient ...") needs two capitalised words after it, unless the word is in
+the lexicon.</p>
+<p><strong>Structure.</strong> "X bin Y", "Abdul Rahman", "Abu Fahad", and "Al-Something"
+after a given name.</p>
+<p><strong>Name lexicon.</strong> <code>tabayyan.detectors.latin_name_lexicon</code> holds common Saudi
+and Gulf given and family names. Arabic names have no single Latin spelling,
+so lookup ignores case, hyphens, doubled consonants, a final "h" after "a",
+q/k, ou/oo/u, ee/i and a final y/i, and other vowel variants are listed
+(Khalid, Khaled). A family name matches with or without the article and in
+any of its forms: Al-Qahtani, Alqahtani, Al Qahtani, AlQahtani, Qahtani. The
+rules mirror the Arabic ones:</p>
+<ul>
+<li>A given name that is also an English word, a title, a greeting or a place
+  (Sultan, Noor, Karim, Hind) counts only beside other evidence.</li>
+<li>After a clear given name, one unknown capitalised word is taken as the
+  family name ("Khalid Barakat"). Before a clear family name, up to two
+  unknown capitalised words are taken as given names ("Hathal Al-Qahtani"),
+  unless the word opens a sentence and looks like a verb.</li>
+<li>Nothing is reported beside an organisation, place or royal-title word:
+  "Al Rajhi Bank", "King Fahd Road", "Dr. Sulaiman Al Habib Hospital",
+  "Alotaibi Trading Est". "Al" followed by a place or a club is not a family
+  name: Al Khobar, Al Hilal, Al Jazeera.</li>
+<li>All lower case ("khalid alotaibi") is accepted only as a clear given name
+  with a clear family name. One word in capitals ("ALI") is not reported.</li>
+</ul>
+<p><strong>Limits.</strong></p>
+<ul>
+<li>A non-Arabic name in running text with no title, greeting or label is
+  missed: "John Smith called".</li>
+<li>A name with both parts outside the lexicon and nothing beside it is missed:
+  "Hathal Alghasham called". On the realistic benchmark 76% of held-out names
+  are still covered, because most of them sit next to a label or a title.</li>
+<li>"Al-Unknown" on its own is not reported, because Saudi districts and
+  streets have the same shape.</li>
+<li>A lower-case given name alone is not reported.</li>
+<li>Spellings far from the listed ones are missed.</li>
+</ul>
+<p><strong>Check on real text.</strong> Run over the UD English-EWT treebank (16,622
+sentences of web text and email, used for local evaluation only), the detector
+made 368 detections. A random 100 were labelled by hand by one annotator: 96
+pointed at a person's name, 1 took in a following word, 3 were not a person.
+About 10 of the 96 covered only part of the name. Over 26 MB of Python source
+code it made 23 detections. Recall on real text was not measured, and this
+text has few Saudi names in it, so read it as a check on false alarms in
+ordinary English.</p>
+<h2 id="dates-of-birth">Dates of birth</h2>
+<p>Detector <code>date_of_birth</code>, entity type <code>date_of_birth</code>, PERSON category.</p>
+<p>A date is personal data when it is somebody's date of birth, and in plain
+text the only reliable sign of that is a label. The detector reports the date
+that directly follows one:</p>
+<ul>
+<li>English: DOB, D.O.B., Date of birth, Birth date, Birthday, born (on / in),
+  and the keys <code>dob</code>, <code>date_of_birth</code>, <code>birthDate</code>.</li>
+<li>Arabic: تاريخ الميلاد, تاريخ ميلادي, تاريخ الولادة, مواليد, من مواليد,
+  المولود في, ولد في, سنة الميلاد.</li>
+</ul>
+<p>Between the label and the date there may be a colon, quotes, a parenthesis
+such as "(Hijri)" and one short linking word. Dates are accepted as
+DD/MM/YYYY, MM/DD/YYYY, YYYY-MM-DD with <code>/</code>, <code>-</code> or <code>.</code>, with month names in
+English or Arabic (Gregorian and Hijri months), and in Arabic-Indic digits.
+The day, month and year must be possible: years 1900 to 2100, or 1300 to 1500
+for Hijri.</p>
+<p>Confidence is MEDIUM for a full date. A year alone ("مواليد 1405", "born in
+1985") and a two-digit year are LOW.</p>
+<p><strong>Limits.</strong></p>
+<ul>
+<li>A date with no birth label beside it is not reported: a bare date in a CSV
+  row, a column under a "DOB" header, "12/03/1985" in a sentence about a
+  person. On the realistic benchmark that is 18% of birth dates.</li>
+<li>Only the first date after a label is taken.</li>
+<li>Other personal dates (hire date, passport expiry, appointment) are out of
+  scope.</li>
+</ul>
+<p><strong>Check on real text.</strong> No false alarms were found in three bodies of text
+with no birth dates in them: one detection in 16,622 sentences of English web
+text and two in 7,664 sentences of Arabic newswire, all three real birth
+dates or birth years; none in 26 MB of Python source.</p>
+<h2 id="grouped-digits">Grouped digits</h2>
+<p>Identifiers are also detected when written in groups, as people type them.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Accepted forms</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mobile</td>
+<td><code>050 123 4567</code>, <code>050-123-4567</code>, <code>0501 234 567</code>, <code>+966 50 123 4567</code>, <code>+966 (0)50 123 4567</code>, <code>(+966) 50 123 4567</code>, <code>(050) 123 4567</code>, <code>050.123.4567</code></td>
+<td>one separator style, a known phone layout</td>
+</tr>
+<tr>
+<td>Landline</td>
+<td><code>011 465 1234</code>, <code>011-4651234</code>, <code>+966 11 465 1234</code>, <code>(011) 465 1234</code></td>
+<td>one separator style, a known phone layout</td>
+</tr>
+<tr>
+<td>Mobile, no prefix</td>
+<td><code>597441586</code></td>
+<td>LOW confidence; only straight after a phone word (<code>mobile</code>, <code>جوال</code>, <code>واتساب</code>, <code>call</code>), with no other number in between</td>
+</tr>
+<tr>
+<td>IBAN</td>
+<td><code>SA03 8000 ...</code>, <code>SA03-8000-...</code></td>
+<td>mod-97 still required</td>
+</tr>
+<tr>
+<td>National ID / Iqama, four-four-two</td>
+<td><code>1010 8645 42</code>, <code>1010-8645-42</code></td>
+<td>checksum; HIGH next to an ID label, MEDIUM without one</td>
+</tr>
+<tr>
+<td>National ID / Iqama, other groupings</td>
+<td><code>10108 64542</code>, <code>1 0108 64542</code></td>
+<td>checksum <strong>and</strong> an ID label nearby (<code>ID</code>, <code>الهوية</code>, <code>الإقامة</code>, <code>iqama</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Limits, stated plainly:</p>
+<ul>
+<li>A grouped National ID with no label nearby is detected in one layout only:
+  four digits, four digits, two digits, with spaces or with dashes. IDs have
+  no standard grouping and one in ten random 10-digit runs passes the
+  checksum, so every other layout still needs a label. This one is allowed
+  because phone numbers, dates, times, amounts and card numbers are not
+  written that way: over 440,000 generated lines of such values it produced
+  no detection. A number that is not an ID but happens to be written
+  four-four-two is reported about one time in fifty (the first digit must be
+  1 or 2 and the checksum must pass), at MEDIUM confidence. It is not
+  reported when glued to a longer code or number ("ORD-1010-8645-42",
+  "12:1010 8645 42"). Contiguous IDs need no label.</li>
+<li>Mixed separators (<code>05-12-2024 12</code>) are rejected so timestamps do not read as
+  phone numbers.</li>
+<li>Any <code>05X XXX XXXX</code> or <code>01X XXX XXXX</code> run is treated as a phone number. On
+  number-heavy text such as invoice or serial columns this can flag a value
+  that only happens to have that layout. Use <code>--min-confidence high</code> or
+  <code>--exclude saudi_mobile saudi_landline</code> where that matters.</li>
+<li>The match <code>value</code> is the compact form (separators removed); the span covers
+  the text as written.</li>
+</ul>
+<h2 id="credentials">Credentials</h2>
+<p>Pasting a config file, a stack trace or a snippet into a prompt is the usual
+way a key reaches an LLM provider. Credentials are detected by default, as
+entity type <code>credential</code> in category <code>credential</code>. They are not personal data,
+so they never count as a cross-border transfer of personal data, but they are
+classified Confidential and redacted like everything else.</p>
+<p><strong>Recognisable formats (MEDIUM).</strong> The match <code>label</code> names the kind, and it is
+what appears in the redacted text (<code>[GITHUB_TOKEN]</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>private_key</code></td>
+<td>a PEM <code>-----BEGIN … PRIVATE KEY-----</code> block, redacted whole</td>
+</tr>
+<tr>
+<td><code>aws_access_key_id</code></td>
+<td><code>AKIA…</code> / <code>ASIA…</code> + 16</td>
+</tr>
+<tr>
+<td><code>github_token</code></td>
+<td><code>ghp_…</code>, <code>gho_…</code>, <code>ghu_…</code>, <code>ghs_…</code>, <code>ghr_…</code>, <code>github_pat_…</code></td>
+</tr>
+<tr>
+<td><code>gitlab_token</code></td>
+<td><code>glpat-…</code></td>
+</tr>
+<tr>
+<td><code>slack_token</code></td>
+<td><code>xoxb-…</code>, <code>xoxp-…</code> and siblings</td>
+</tr>
+<tr>
+<td><code>google_api_key</code></td>
+<td><code>AIza…</code> + 35</td>
+</tr>
+<tr>
+<td><code>stripe_key</code></td>
+<td><code>sk_live_…</code>, <code>sk_test_…</code>, <code>rk_live_…</code></td>
+</tr>
+<tr>
+<td><code>api_key</code></td>
+<td><code>sk-…</code> (OpenAI, Anthropic and others)</td>
+</tr>
+<tr>
+<td><code>jwt</code></td>
+<td>three base64url segments starting <code>eyJ</code></td>
+</tr>
+<tr>
+<td><code>bearer_token</code></td>
+<td>the token after <code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td><code>url_password</code></td>
+<td>the password in <code>scheme://user:password@host</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Labelled assignments (LOW).</strong> <code>password</code>, <code>passwd</code>, <code>pwd</code>, <code>passphrase</code>,
+<code>secret</code>, <code>token</code>, <code>apikey</code>, <code>*_key</code> (api, secret, access, private, auth,
+signing, encryption), <code>credentials</code>, and in Arabic <code>كلمة المرور</code>, <code>كلمة السر</code>,
+<code>الرقم السري</code>, <code>الرمز السري</code>, followed by <code>:</code> or <code>=</code> and a value. The label
+alone is not enough. The value must contain a digit or a symbol, or be a
+quoted mixed-case string, so that these are skipped:</p>
+<ul>
+<li>prose: <code>Password: must be at least 8 characters</code></li>
+<li>placeholders: <code>********</code>, <code>&lt;your-password&gt;</code>, <code>${API_KEY}</code>, <code>changeme</code>, <code>null</code></li>
+<li>code: <code>password: SecretStr</code>, <code>token = request.auth.token</code>, <code>os.environ["KEY"]</code></li>
+<li>words that contain a keyword: <code>max_tokens: 4096</code>, <code>secretary: Layla</code></li>
+</ul>
+<p>Limits, stated plainly:</p>
+<ul>
+<li><strong>An unlabelled random string is not detected.</strong> Without a prefix or a label
+  nothing separates a secret from a hash, a UUID or a session id, and guessing
+  by entropy flags far more ordinary text than it catches.</li>
+<li><strong>Formats are a fixed list.</strong> A provider whose keys have no distinctive
+  prefix is caught only when labelled. Add your own with a
+  <a href="../config/">custom detector</a>.</li>
+<li><strong>A labelled password made only of letters is missed</strong> unless quoted in
+  mixed case (<code>password: sunshine</code> is not flagged).</li>
+<li>Nothing is checked against the issuer. A string with the right shape is
+  redacted whether or not it is a live key.</li>
+</ul>
+<p>A check on real text rather than synthetic: run over 24 MB of Python source
+and documentation (this project, plus the OpenAI and Anthropic SDKs and their
+dependencies), the detector flagged 24 spans. Twenty were the password in
+example URLs such as <code>https://user:pass@host</code>, three were example passwords in
+documentation, and one was a false positive (a grammar rule, <code>token = 1*tchar</code>).
+That is one sample of code-heavy text, not a general precision figure.</p>
+<p>To turn the detector off: <code>"disable": ["secret"]</code> in the <a href="../config/">config</a>,
+or <code>--exclude credential</code> on the CLI.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
