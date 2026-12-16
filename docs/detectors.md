@@ -89,6 +89,44 @@ always because the other part was not in the lexicon. Recall on this text was
 not measured. Newswire is not chat or business text, and its names are mostly
 non-Saudi, so read this as a precision check only.
 
+**Independent test.** Every number above comes from text or labels the
+project produced. To get one that does not, the detector was scored on
+CLEANANERCorp, Arabic newswire with person names marked by human annotators
+(used for local evaluation only and not redistributed). The training part
+(2,685 names) was used to find and fix mistakes; the test part (897 names)
+was held out.
+
+| Held-out test part, 897 person names | 0.17.0 | after the fixes |
+|---|---|---|
+| Names fully covered | 17.1% | 15.8% |
+| Names partly covered | 4.7% | 4.7% |
+| Detections that point at a person | 85.1% (194 of 228) | 92.7% (191 of 206) |
+| Detections on something else | 34 | 15 |
+
+On the training part the same change moved precision from 83.6% to 96.2%
+with coverage level (21.5% to 21.4%).
+
+How to read it:
+
+- **About one person name in six is found on general Arabic news.** The
+  benchmark's 85% is for Saudi names in business text, written by the
+  project. News is mostly non-Saudi and foreign names, bare surnames and
+  public figures. Neither number is the rate on your data; the true rate for
+  Saudi business text lies between them and has not been measured on
+  independent data, because no such labelled data is public.
+- Released versions made mistakes this test exposed: "بنت", "عبد" and "أم"
+  matched inside or as ordinary words ("تبنت الحكومة", "أمير أم وزير"),
+  "باسم" in "المتحدث باسم الجيش" was read as a name label, and places named
+  after people were reported. These are fixed, and they cost a little
+  coverage on the held-out part.
+- The test part was scored three times while the fixes were made. No rule was
+  written from its errors, but one change (a title before a name) was
+  prompted by its coverage figure and then worked out on the training part.
+  Treat the final figures as slightly optimistic for that reason.
+- One annotator's labels, one domain, one run. The labels follow that
+  corpus's own guidelines, which count some nicknames and historical figures
+  as people.
+
 ## Names in Latin script
 
 Detector `latin_name`, entity type `latin_name`, always LOW confidence. Saudi

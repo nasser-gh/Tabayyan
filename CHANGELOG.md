@@ -1,6 +1,32 @@
 # Changelog
 
 ## Unreleased
+Arabic names: fewer wrong detections in running text, found by the first test
+on data the project did not write.
+
+- **Independent test.** The Arabic name detector was scored on CLEANANERCorp,
+  human-annotated Arabic newswire. On the held-out part (897 person names)
+  0.17.0 fully covered 17.1% of names, and 85.1% of its detections pointed at
+  a person. The benchmark's 85% coverage is for Saudi names in business text
+  written by the project; general news is a different and much harder case.
+  Details and caveats in `docs/detectors.md`.
+- **Fixed, wrong detections:** lineage and kunya particles matched inside
+  longer words ("تبنت", "المعبد") or as ordinary words ("ابن عمه", "أمير أم
+  وزير"); "باسم" and "اسمها" without a colon captured organisations and verbs
+  ("المتحدث باسم الجيش"); a title followed by a description ("السيدة
+  الأولى"); places and institutions named after people ("مركز الملك ... بن
+  ..."); sentence words swallowed after a name ("أم مرزوق راجعت الفرع").
+- **Fixed, missed names:** a label hidden behind a rejected one
+  ("بيانات الموظف" then "الاسم: ..."); "عبد الله" cut to "عبد"; a second
+  person after a joined conjunction ("... ويوسف حسن رستم").
+- **Result on the held-out part:** detections that point at a person 85.1% to
+  92.7% (wrong detections 34 to 15); names fully covered 17.1% to 15.8%.
+- **Cost.** A kunya with a name outside the lexicon is no longer found in
+  running text ("كلم أم غازي"), only after a label, at the start of a field or
+  after a word for a person. After a role word with no colon, a name outside
+  the lexicon is taken only when it has the shape of a name.
+- Realistic benchmark: Arabic names 84.6% to 84.9%, all types 94.6% to 94.7%,
+  false positives unchanged at 8.0 per 1,000 documents.
 
 ## 0.17.0
 One change to default behaviour: a National ID written four-four-two is found
