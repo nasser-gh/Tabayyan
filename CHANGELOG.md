@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **Security policy** rewritten (`.github/SECURITY.md`): supported versions,
+  private reporting, response targets, and what does and does not count as a
+  vulnerability. Documentation only.
 
 ## 0.18.0
 Arabic names: a larger lexicon, covering names from the wider Arab world.
