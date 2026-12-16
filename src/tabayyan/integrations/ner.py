@@ -176,9 +176,16 @@ def _name_spans(text: str, spans: "Iterable[Span]") -> "List[Span]":
     after a name. Only runs of Arabic-script words are kept, and each is
     trimmed with the same rules as the name detector.
     """
+    # Grow to whole words, then join marks on neighbouring words: a model can
+    # mark "هذال" and the "غشام" of "الغشام" separately, and they are one name.
+    grown: List[List[int]] = []
+    for start, end in sorted(_whole_words(text, s, e) for s, e in spans):
+        if grown and start <= grown[-1][1] + 1 and text[grown[-1][1]:start] in ("", " ", "\t", "\u00A0"):
+            grown[-1][1] = max(grown[-1][1], end)
+        else:
+            grown.append([start, end])
     kept: List[Span] = []
-    for start, end in spans:
-        start, end = _whole_words(text, start, end)
+    for start, end in grown:
         for run in _ARABIC_RUN.finditer(text, start, end):
             # A run must be whole words: "محمد" inside "x@محمد.sa" is not a name.
             before = text[run.start() - 1] if run.start() else " "

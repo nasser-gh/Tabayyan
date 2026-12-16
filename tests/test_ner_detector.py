@@ -100,6 +100,13 @@ def test_a_span_is_grown_to_whole_words():
     assert found(detector("هذال الغش"), "كلمت هذال الغشام أمس") == ["هذال الغشام"]
 
 
+def test_marks_on_neighbouring_words_are_one_name():
+    # A model can mark the two words of a name separately, or skip the article.
+    assert found(detector("هذال", "غشام"), "كلمت هذال الغشام أمس") == ["هذال الغشام"]
+    # Words on different lines stay apart.
+    assert found(detector("هذال", "الغشام"), "حضر هذال\nالغشام غائب") == ["هذال", "الغشام"]
+
+
 def test_arabic_letters_inside_another_token_are_not_a_name():
     assert found(detector("هذال"), "المعرف user_هذال_77 مسجل") == []
 
