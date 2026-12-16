@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from tabayyan import DetectionEngine, scan_and_redact
+from tabayyan import DetectionEngine, scan, scan_and_redact
 
 NID = "1010864542"                    # checksum-valid synthetic National ID
 IBAN = "SA0380000000608010167519"     # canonical synthetic Saudi IBAN
@@ -46,9 +46,29 @@ def test_grouped_national_id_is_detected(text):
 
 
 @pytest.mark.parametrize("label", ["National ID", "ID", "رقم الهوية", "الإقامة", "iqama no"])
-def test_grouped_national_id_needs_an_id_label(label):
-    assert [k for k, _ in found(f"{label}: 1010 8645 42")] == ["saudi_national_id"]
-    assert found("1010 8645 42") == []
+def test_grouped_national_id_next_to_a_label_is_high_confidence(label):
+    for layout in ("1010 8645 42", "10108 64542", "1 0108 64542"):
+        (m,) = [m for m in scan(f"{label}: {layout}") if m.entity_type.value == "saudi_national_id"]
+        assert m.value == NID and m.confidence.value == "high"
+
+
+@pytest.mark.parametrize("text", ["1010 8645 42", "1010-8645-42", "ref 1010 8645 42", "(1010 8645 42)",
+                                  "1010 8645 42;نورة العتيبي;0551234567", "١٠١٠ ٨٦٤٥ ٤٢"])
+def test_four_four_two_needs_no_label_but_is_medium_confidence(text):
+    (m,) = [m for m in scan(text) if m.entity_type.value == "saudi_national_id"]
+    assert m.value == NID and m.confidence.value == "medium"
+
+
+@pytest.mark.parametrize("text", [
+    "10108 64542", "1 0108 64542", "101 086 4542", "10 1086 4542", "1010 864 542",   # other layouts
+    "1010 8645 43",                 # checksum fails
+    "1010 8645-42",                 # two separator styles
+    "ORD-1010-8645-42", "1010-8645-42-A", "A1010 8645 42", "1010 8645 42kg",          # part of a code
+    "12:1010 8645 42", "1010 8645 42.5", "3/1010 8645 42",                           # part of a number
+    "1010 8645 42 77", "55 1010 8645 42",                                            # a longer grouped run
+])
+def test_other_unlabelled_grouped_digits_are_left_alone(text):
+    assert not {k for k, _ in found(text)} & {"saudi_national_id", "saudi_iqama"}
 
 
 def test_contiguous_national_id_still_needs_no_label():
@@ -95,7 +115,7 @@ def test_adjacent_contiguous_numbers_stay_separate():
     "05 12 34 56 78",              # column of two-digit values
     "0 501 234 567",
     "0512-3456-78",                # ten digits, but not a phone layout
-    "ref 1010 8645 42",            # grouped valid ID, but no ID label nearby
+    "ref 10108 64542",             # grouped valid ID in a phone-like layout, no ID label nearby
     "table: 1 0108 64542 | 20000 00000",
 ])
 def test_lookalikes_are_not_flagged(text):

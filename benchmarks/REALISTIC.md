@@ -10,10 +10,10 @@ quoting a number.
 
 |  | Tabayyan | Naive regex |
 |---|---:|---:|
-| Supported types: values fully protected | 94.2% | 33.8% |
+| Supported types: values fully protected | 94.6% | 33.8% |
 | Supported types: partially exposed | 0.0% | 0.0% |
-| Supported types: missed | 5.8% | 66.2% |
-| All types incl. unsupported: fully protected | 94.2% | 33.8% |
+| Supported types: missed | 5.4% | 66.2% |
+| All types incl. unsupported: fully protected | 94.6% | 33.8% |
 | False positives per 1,000 documents | 8.0 | 32.5 |
 | Documents with at least one false positive | 0.8% | 3.2% |
 | Precision (detections that hit a real value) | 99.5% | 95.1% |
@@ -30,7 +30,7 @@ purpose, though they are a network identifier rather than personal data.
 
 | Type | Values | Protected | Partial | Missed | Protected % | Correct label % |
 |---|---:|---:|---:|---:|---:|---:|
-| nid | 829 | 799 | 0 | 30 | 96.4% | 96.4% |
+| nid | 829 | 829 | 0 | 0 | 100.0% | 100.0% |
 | iqama | 260 | 260 | 0 | 0 | 100.0% | 100.0% |
 | iban | 572 | 572 | 0 | 0 | 100.0% | 100.0% |
 | card | 208 | 208 | 0 | 0 | 100.0% | 100.0% |
@@ -53,10 +53,10 @@ caught.
 
 | Type | Format | Values | Protected % | Partial | Missed |
 |---|---|---:|---:|---:|---:|
-| nid | dashed_4_4_2 | 51 | 74.5% | 0 | 13 |
-| nid | grouped_4_4_2 | 92 | 81.5% | 0 | 17 |
 | nid | arabic_digits | 129 | 100.0% | 0 | 0 |
 | nid | contiguous | 557 | 100.0% | 0 | 0 |
+| nid | dashed_4_4_2 | 51 | 100.0% | 0 | 0 |
+| nid | grouped_4_4_2 | 92 | 100.0% | 0 | 0 |
 | iqama | arabic_digits | 44 | 100.0% | 0 | 0 |
 | iqama | contiguous | 184 | 100.0% | 0 | 0 |
 | iqama | dashed_4_4_2 | 12 | 100.0% | 0 | 0 |
@@ -127,8 +127,8 @@ caught.
 
 | Type | Context | Values | Protected % |
 |---|---|---:|---:|
-| nid | bare | 258 | 91.1% |
-| nid | labeled | 571 | 98.8% |
+| nid | bare | 258 | 100.0% |
+| nid | labeled | 571 | 100.0% |
 | iqama | labeled | 260 | 100.0% |
 | iban | bare | 104 | 100.0% |
 | iban | labeled | 468 | 100.0% |
@@ -181,13 +181,13 @@ in four styles (Al-Qahtani, Alqahtani, Al Qahtani, AlQahtani).
 |---|---:|---:|
 | bank_ar | 208 | 92.8% |
 | bank_en | 104 | 100.0% |
-| chat_ar | 1144 | 93.7% |
+| chat_ar | 1144 | 95.0% |
 | chat_en | 310 | 95.8% |
 | chat_mixed | 156 | 90.4% |
 | clinical_ar | 624 | 96.0% |
 | clinical_en | 517 | 86.8% |
 | clinical_mixed | 208 | 96.2% |
-| csv | 568 | 81.3% |
+| csv | 568 | 84.0% |
 | email_ar | 676 | 97.8% |
 | email_en | 676 | 99.4% |
 | hr_ar | 676 | 93.6% |
@@ -234,8 +234,6 @@ Synthetic values, shown so the gaps are concrete.
 
 | Type | Format | Outcome | Text |
 |---|---|---|---|
-| nid | grouped_4_4_2 | missed | `1530 7001 50;Majid Omar ` |
-| nid | dashed_4_4_2 | missed | `1940-6080-43;Fahad Ibrah` |
 | mobile | 5XXXXXXXX (no zero) | missed | `كلم قماشة فلمبان على 566124157 او على الثا` |
 | mrn | File No. 483920 (no 'medical') | missed | `d Alqahtani, File No. 637711, DOB 1994-1` |
 | name_ar | given + family | missed | `جوال ثامر العثيم هو 05455681` |
