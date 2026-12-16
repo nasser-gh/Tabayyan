@@ -38,3 +38,19 @@ jobs:
         run: pip install -e ".[dev,presidio]"
       - name: Run integration tests
         run: pytest tests/test_presidio_integration.py -q
+
+  ner:
+    # The optional NER extra. The tests build a tiny untrained model on the
+    # spot, so nothing is downloaded from a model hub.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU-only PyTorch
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install with NER extra
+        run: pip install -e ".[dev,ner]"
+      - name: Run NER tests
+        run: pytest tests/test_ner_detector.py -q

@@ -36,6 +36,7 @@ confusables may introduce cases not yet handled.
 | PDF text-extraction artifacts | ⚪ Upstream dependency | See below |
 | Prompt injection / jailbreak | ❌ Out of scope | Separate LLM-security concern |
 | Resource exhaustion (huge inputs) | ⚠ Partial | Streaming recommended; see below |
+| Third-party NER model (optional `tabayyan[ner]`) | ⚠ Partial | Off by default. Local directory only, safetensors weights only, no code from the model is run; the model itself is not vetted. See below |
 | Regex catastrophic backtracking (ReDoS) | ✅ By design | Bounded quantifiers, no nested unbounded groups; dedicated fuzzing planned |
 
 Legend: ✅ mitigated for supported rules · ⚠ partial / conditional · ⚪ upstream dependency · ❌ out of scope.
@@ -94,16 +95,26 @@ Legend: ✅ mitigated for supported rules · ⚠ partial / conditional · ⚪ up
   pseudonymous, not anonymous.
 - Detector plugins loaded via `discover_plugins()` execute third-party code;
   discovery is opt-in for this reason. Treat installed plugins as trusted code.
+- The optional NER detector (`tabayyan.integrations.ner`) loads a model you
+  supply. It reads a local directory only and never downloads; it opens
+  `model.safetensors` and refuses pickle-format weights, which can run code
+  when loaded; and it does not run code shipped with a model. What remains:
+  the inference libraries are a large third-party dependency, and a model can
+  be wrong, or deliberately trained to miss certain names, in ways that
+  inspection will not show. Take models from a source you trust and measure
+  them on your own text. The core never imports these libraries.
 
 ## Security guarantees & non-goals
 
 **Guarantees**
 
 - Deterministic detection over supported, normalized text (same input → same
-  output; verified by the golden corpus and property tests).
+  output; verified by the golden corpus and property tests). This covers the
+  rule-based core, not the optional NER detector.
 - Checksum-backed types (National ID, Iqama, IBAN, credit card) are validated
   structurally, not merely format-matched.
-- No network calls or telemetry in the detection core.
+- No network calls or telemetry in the detection core. The optional NER
+  detector makes none either: it loads from a local directory in offline mode.
 
 **Non-goals** — Tabayyan is not, and does not try to be:
 

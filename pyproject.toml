@@ -38,6 +38,8 @@ dev = ["pytest>=7", "ruff>=0.4", "build>=1.0", "python-stdnum>=1.19", "cryptogra
 docs = ["mkdocs-material>=9"]
 presidio = ["presidio-analyzer>=2.2"]
 crypto = ["cryptography>=42"]
+# Optional local NER for person names (experimental, ADR 0008). Not needed by the core.
+ner = ["torch>=2.2", "transformers>=4.40", "safetensors>=0.4"]
 
 [project.urls]
 Homepage = "https://github.com/nasser-gh/Tabayyan"

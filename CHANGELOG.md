@@ -1,6 +1,27 @@
 # Changelog
 
 ## Unreleased
+New, optional and off by default: a local NER model for Arabic names.
+
+- **`tabayyan[ner]` (experimental, ADR 0008).** `NerNameDetector` in
+  `tabayyan.integrations.ner` adds a statistical model for names the rules
+  cannot reach. You construct it with a local model directory and pass it to
+  the engine. Default behaviour, dependencies and published figures are
+  unchanged.
+- **Local and restricted by construction:** a directory on disk only, no
+  download and no model name; `model.safetensors` only, pickle-format weights
+  are refused; no code shipped with a model is run. A test loads and runs a
+  model with the network cut.
+- **The model proposes, rules dispose:** output is cut down to Arabic-script
+  words and trimmed; a model span that overlaps a rule span is reported as
+  one match covering both; matches are LOW confidence and marked as
+  model-produced.
+- **Measured** with one Apache-2.0 model on the realistic benchmark: Arabic
+  names 84.9% to 96.1%, names outside the lexicon 48.9% to 88.4%, 7.2 false
+  alarms on names per 1,000 documents, about 18 documents per second against
+  several thousand for the core. A development-set figure from one run; see
+  `docs/ner.md`.
+- The core imports none of the inference libraries; a test enforces it.
 - **Security policy** rewritten (`.github/SECURITY.md`): supported versions,
   private reporting, response targets, and what does and does not count as a
   vulnerability. Documentation only.
