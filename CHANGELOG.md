@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- **NER detector:** marks on neighbouring words are reported as one name.
+  A model can mark the two words of a name separately; they came back as two
+  matches. Both were covered, so nothing was exposed, but the name was split.
 
 ## 0.19.0
 New, optional and off by default: a local NER model for Arabic names.
