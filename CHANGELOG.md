@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.19.0
 New, optional and off by default: a local NER model for Arabic names.
 
 - **`tabayyan[ner]` (experimental, ADR 0008).** `NerNameDetector` in
